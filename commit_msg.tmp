@@ -1,18 +1,25 @@
-云村庄补上 jigsaw final_state 与原版树的替换
+修崩服：村庄的树不再用 feature_pool_element（BiomeFilter 会抛异常）
 
-用户实测：村庄里还留着原版楼梯/木头，以及原版橡树。
+用户 1.21.1 实测：生成村庄时被断开连接并卡死，只能任务管理器结束。
 
-原因有两个，都是"不在 palette 里"的方块来源：
-1. **jigsaw 方块的 `final_state`**：jigsaw 只是占位，结构生成后会替换成 final_state 指定的方块。
-   原版这套模板里有 222 处，包括 oak_stairs / cobblestone_stairs / oak_fence / oak_fence_gate /
-   oak_log / oak_planks / grass_block / dirt / dirt_path（`structure_void` 保持不动）。
-   ⇒ 新增 remap_block_state()：解析 "ns:block[k=v,...]" 字符串、按 BLOCK_MAP 换名、按
-   TARGET_PROPS 裁剪属性，再写回 final_state。
-2. **原版树**：`village/plains/trees` 这个 template pool 用的是
-   `feature_pool_element` + `minecraft:oak`（直接长一棵原版橡树，根本不含方块数据）。
-   ⇒ 池子生成时把 `feature_pool_element` 的 feature 换成 `simpleflightring:cloud_tree`。
+日志根因：
+```
+ReportedException: Feature placement
+Caused by: IllegalStateException: Tried to biome check an unregistered feature
+  at BiomeFilter.lambda$shouldPlace$1
+  at FeaturePoolElement.place
+```
+`FeaturePoolElement` 放的是 **placed_feature**，而 `minecraft:biome` 过滤器会校验
+"这个 placed feature 属不属于当前生物群系"；`simpleflightring:cloud_tree` 只挂给了
+clear_sky / thunderhead / sunset_clouds，**云海与极光群系没有**，村庄落在云海时检查失败，
+区块生成线程任务抛异常 → 客户端卡死。
 
-统计：调色板替换 1139 + final_state 替换 222 = 1361 条。
+修法：**不再用特征放树**，改成结构模板（彻底绕开特征/生物群系系统）：
+- 脚本新增 `make_cloud_tree()`，程序化生成
+  `structure/cloud_village/trees/cloud_tree.nbt`（7×8×7、54 方块：云木树干 + 云叶树冠，
+  叶子 persistent=true 防止结构放下的树叶消失）；
+- `template_pool/cloud_village/plains/trees.json` 由
+  `feature_pool_element(minecraft:oak)` 改成 `single_pool_element(simpleflightring:cloud_village/trees/cloud_tree)`。
 
-剩余仍是原版的：火把/玻璃板/钟/羊毛/地毯/干草块/耕地/水/小麦/工作台类功能方块 —— 有意保留。
-两版 BUILD SUCCESSFUL（12s / 8s），已部署四处。
+现在我们的 template pool 里**没有任何 feature_pool_element**（grep 为空），
+村庄生成不再触发 BiomeFilter。两版 BUILD SUCCESSFUL（13s / 9s），已部署四处。

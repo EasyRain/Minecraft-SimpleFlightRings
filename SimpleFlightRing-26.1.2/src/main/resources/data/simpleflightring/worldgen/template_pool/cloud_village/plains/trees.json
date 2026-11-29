@@ -2,8 +2,9 @@
   "elements": [
     {
       "element": {
-        "element_type": "minecraft:feature_pool_element",
-        "feature": "simpleflightring:cloud_tree",
+        "element_type": "minecraft:single_pool_element",
+        "location": "simpleflightring:cloud_village/trees/cloud_tree",
+        "processors": "minecraft:empty",
         "projection": "rigid"
       },
       "weight": 1
