@@ -300,6 +300,29 @@ public class CloudChunkGenerator extends ChunkGenerator {
      * 但如果它侧面也露着（岛的边缘），那它照样算壳、铺云皮 —— 否则每个侧壁最上面那一格
      * 永远是厚云块，看起来像云皮从它下面才开始。
      */
+    /**
+     * 某一列云柱**顶部**的 Y（没有云返回 {@link Integer#MIN_VALUE}）。
+     * <p>
+     * 给云上村庄用：jigsaw 结构在 STRUCTURE_STARTS 阶段读高度图是拿不到地形的
+     * （区块还没生成），所以只能直接按生成器的噪声算，才能保证村庄坐在云面上、
+     * 而不是掉进虚空。
+     */
+    public static int columnTopY(int x, int z) {
+        double mask = horizontalMask(x, z);
+        if (mask <= 0.02D) {
+            return Integer.MIN_VALUE;
+        }
+        double center = bandCenter(x, z);
+        int top = (int) Math.floor(center + BAND_HALF);
+        int bottom = (int) Math.floor(center - BAND_HALF);
+        for (int y = top; y >= bottom; y--) {
+            if (densityAt(x, y, z, mask, center) > SOLID_THRESHOLD) {
+                return y;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
     private static boolean exposed(boolean[][][] solid, int ix, int iy, int iz, int height) {
         // 侧面只往外看 1 格：看 2 格会让平地的顶面在靠近悬崖处也变成云皮，
         // 表现为"每一层顶面都往侧面延伸两格云块"（用户 2026-11-20）。

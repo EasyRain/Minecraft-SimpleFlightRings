@@ -1,19 +1,23 @@
-云村庄固定生成在 y=310：不再依赖高度图，避免生成到虚空里
+云上村庄改成自定义结构类型：用云层噪声算高度，没云不生成
 
-用户：新存档里几乎找不到村庄，`/locate` 给的位置全是虚空。
+用户实测：固定 y=310 后村庄整片浮在虚空上。
 
-分析：`project_start_to_heightmap: WORLD_SURFACE_WG` 在**结构生成阶段**（STRUCTURE_STARTS）
-就要读取高度图，而这个时刻区块还没生成地形；我们的云维度地形又是"斑块状"的，
-很大一片是纯虚空 ⇒ 村庄的起始 Y 取到虚空底部，整个村庄埋在 y≈-64。
+根本问题：原版 jigsaw + `project_start_to_heightmap` 在 STRUCTURE_STARTS 阶段就要读高度图，
+那时区块还没有地形；云维度又是斑块地形 ⇒ 要么落到虚空底、要么强行固定 Y 后悬空。
 
-改为确定性方案：
-- 结构去掉 `project_start_to_heightmap`，`start_height` 固定 **310**
-  （云层带的 band center = 256±52、半厚 24，310 基本在云顶之上/边缘）；
-- `terrain_adaptation: none`（不在云维度里铺原版土石）；
-- 脚本开关 `MAKE_STREETS_RIGID = True`：街道改回 **rigid**，不再向地形投影，
-  整个村庄在 y=310 这一层拼装，保证一定能看到。
+于是新增自定义结构类型 `simpleflightring:cloud_village`（`CloudVillageStructure extends Structure`）：
+- `CloudChunkGenerator.columnTopY(x, z)`：直接用生成器自己的 `horizontalMask` /
+  `bandCenter` / `densityAt` 求出**云柱顶部 Y**，没有云的列返回 `Integer.MIN_VALUE`；
+- `findGenerationPoint()`：取区块中心列，`top == MIN_VALUE` 就 `Optional.empty()`（这一列不生成村庄），
+  否则以 `top + 1` 为原点调 `JigsawPlacement.addPieces(...)`（不再传 heightmap 投影）；
+- 结构类型通过 `ModWorldGen.STRUCTURE_TYPES` 注册（`StructureType` 要 `MapCodec`，不是 `Codec`）。
 
-代价：村庄不再"贴合云面"，会出现悬空。这是为了"一定能生成"做的取舍；
-后续若确认高度图路径可行，可以再切回 terrain_matching。
+结构 JSON 改为：
+`type: simpleflightring:cloud_village` + `start_pool` / `size` / `max_distance_from_center`
++ `biomes` / `step` / `spawn_overrides` / `terrain_adaptation: none`。
 
-两版 BUILD SUCCESSFUL（12s / 9s），已部署四处。
+API 差异：1.21.1 用 `registryOrThrow(...).getHolderOrThrow(...)`；26.x 用
+`lookupOrThrow(...).getOrThrow(...)`，且 `max_distance_from_center` 是 `JigsawStructure.MaxDistance`
+（26.x 可直接写 int）。街道投影脚本里已切回 rigid（村庄平铺在云柱顶）。
+
+两版 BUILD SUCCESSFUL（13s / 9s），已部署四处。

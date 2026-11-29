@@ -26,6 +26,19 @@ public final class ModWorldGen {
     public static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, FlightRingMod.MODID);
 
+    /** 结构类型注册表（云上村庄用的是自己算高度的 jigsaw 变体）。 */
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_TYPE, FlightRingMod.MODID);
+
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<CloudVillageStructure>> CLOUD_VILLAGE_TYPE =
+            STRUCTURE_TYPES.register("cloud_village", () -> new net.minecraft.world.level.levelgen.structure.StructureType<CloudVillageStructure>() {
+                @Override
+                public com.mojang.serialization.MapCodec<CloudVillageStructure> codec() {
+                    return CloudVillageStructure.CODEC;
+                }
+            });
+
     /** {@code simpleflightring:island} biome source: one biome per island, void in between. */
     public static final DeferredHolder<MapCodec<? extends BiomeSource>, MapCodec<? extends BiomeSource>>
             ISLAND_BIOME_SOURCE = BIOME_SOURCES.register("island", () -> BrokenIslandBiomeSource.CODEC);
