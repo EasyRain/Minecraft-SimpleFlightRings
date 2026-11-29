@@ -41,7 +41,6 @@ public class FlightRingMod {
         ModWorldGen.CHUNK_GENERATORS.register(modEventBus);
         ModWorldGen.FEATURES.register(modEventBus);
         ModWorldGen.STRUCTURE_TYPES.register(modEventBus);
-        ModWorldGen.STRUCTURE_PIECES.register(modEventBus);
         ModRecipeSerializers.SERIALIZERS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         // Our dodge attribute has to be part of the player's attribute supplier to be applied.
