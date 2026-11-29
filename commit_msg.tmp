@@ -1,0 +1,18 @@
+云村庄补上 jigsaw final_state 与原版树的替换
+
+用户实测：村庄里还留着原版楼梯/木头，以及原版橡树。
+
+原因有两个，都是"不在 palette 里"的方块来源：
+1. **jigsaw 方块的 `final_state`**：jigsaw 只是占位，结构生成后会替换成 final_state 指定的方块。
+   原版这套模板里有 222 处，包括 oak_stairs / cobblestone_stairs / oak_fence / oak_fence_gate /
+   oak_log / oak_planks / grass_block / dirt / dirt_path（`structure_void` 保持不动）。
+   ⇒ 新增 remap_block_state()：解析 "ns:block[k=v,...]" 字符串、按 BLOCK_MAP 换名、按
+   TARGET_PROPS 裁剪属性，再写回 final_state。
+2. **原版树**：`village/plains/trees` 这个 template pool 用的是
+   `feature_pool_element` + `minecraft:oak`（直接长一棵原版橡树，根本不含方块数据）。
+   ⇒ 池子生成时把 `feature_pool_element` 的 feature 换成 `simpleflightring:cloud_tree`。
+
+统计：调色板替换 1139 + final_state 替换 222 = 1361 条。
+
+剩余仍是原版的：火把/玻璃板/钟/羊毛/地毯/干草块/耕地/水/小麦/工作台类功能方块 —— 有意保留。
+两版 BUILD SUCCESSFUL（12s / 8s），已部署四处。

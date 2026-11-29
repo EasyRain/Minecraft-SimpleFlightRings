@@ -14,7 +14,7 @@
     {
       "element": {
         "element_type": "minecraft:feature_pool_element",
-        "feature": "minecraft:oak",
+        "feature": "simpleflightring:cloud_tree",
         "projection": "rigid"
       },
       "weight": 1
@@ -22,7 +22,7 @@
     {
       "element": {
         "element_type": "minecraft:feature_pool_element",
-        "feature": "minecraft:flower_plain",
+        "feature": "simpleflightring:cloud_tree",
         "projection": "rigid"
       },
       "weight": 1
@@ -30,7 +30,7 @@
     {
       "element": {
         "element_type": "minecraft:feature_pool_element",
-        "feature": "minecraft:pile_hay",
+        "feature": "simpleflightring:cloud_tree",
         "projection": "rigid"
       },
       "weight": 1
