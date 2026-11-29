@@ -1,4 +1,9 @@
 {
-  "type": "simpleflightring:cloud_islet",
-  "config": {}
+  "type": "simpleflightring:template_structure",
+  "config": {
+    "template": "simpleflightring:cloud_islet",
+    "random_rotation": true,
+    "require_air": true,
+    "loot_table": "simpleflightring:chests/cloud_islet"
+  }
 }

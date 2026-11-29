@@ -50,8 +50,8 @@ public final class ModWorldGen {
             CLOUD_GENERATOR = CHUNK_GENERATORS.register("cloud", () -> CloudChunkGenerator.CODEC);
 
     /** {@code simpleflightring:cloud_islet} - 主世界高空的云屿（整座云块 + 我们的箱子）。 */
-    public static final DeferredHolder<Feature<?>, CloudIsletFeature> CLOUD_ISLET =
-            FEATURES.register("cloud_islet", () -> new CloudIsletFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, TemplateStructureFeature> TEMPLATE_STRUCTURE =
+            FEATURES.register("template_structure", () -> new TemplateStructureFeature(TemplateStructureConfig.CODEC));
 
     private ModWorldGen() {
     }
