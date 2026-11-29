@@ -30,6 +30,16 @@ public final class ModWorldGen {
     public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES =
             DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_TYPE, FlightRingMod.MODID);
 
+    /** 结构件类型注册表（云上村庄的"地基件"：填坑 + 削顶，序列化进 StructureStart 的 Children NBT）。 */
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_PIECE, FlightRingMod.MODID);
+
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType,
+            net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> CLOUD_FOUNDATION_PIECE =
+            STRUCTURE_PIECES.register("cloud_foundation", () ->
+                    (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType.ContextlessType)
+                            CloudFoundationPiece::new);
+
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
             net.minecraft.world.level.levelgen.structure.StructureType<CloudVillageStructure>> CLOUD_VILLAGE_TYPE =
             STRUCTURE_TYPES.register("cloud_village", () -> new net.minecraft.world.level.levelgen.structure.StructureType<CloudVillageStructure>() {

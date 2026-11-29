@@ -46,8 +46,14 @@ public class CloudChunkGenerator extends ChunkGenerator {
                     BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource)
             ).apply(instance, CloudChunkGenerator::new));
 
-    /** 云海主层基准高度（y）。 */
+    /** 云柱顶基准：云海主层基准高度（y）。 */
     public static final int BASE_Y = 256;
+    /** 这一列没有任何云方块（给云上村庄选址用）。 */
+    public static final int NO_SURFACE = Integer.MIN_VALUE;
+    /** 世界最小 y（与 {@link #getMinY()} 一致，静态方法里用）。 */
+    public static final int WORLD_MIN_Y = -64;
+    /** 世界生成高度（与 {@link #getGenDepth()} 一致，静态方法里用）。 */
+    public static final int WORLD_GEN_DEPTH = 384;
     /** 每片云的高度带中心在这个范围内起伏（±）。 */
     public static final int ALT_RANGE = 52;
     /** 竖向半高。 */
@@ -301,26 +307,27 @@ public class CloudChunkGenerator extends ChunkGenerator {
      * 永远是厚云块，看起来像云皮从它下面才开始。
      */
     /**
-     * 某一列云柱**顶部**的 Y（没有云返回 {@link Integer#MIN_VALUE}）。
+     * 某一列云柱**顶部**的 Y（没有云返回 {@link #NO_SURFACE}）。
      * <p>
-     * 给云上村庄用：jigsaw 结构在 STRUCTURE_STARTS 阶段读高度图是拿不到地形的
+     * 给云上村庄选址用：jigsaw 结构在 STRUCTURE_STARTS 阶段读高度图是拿不到地形的
      * （区块还没生成），所以只能直接按生成器的噪声算，才能保证村庄坐在云面上、
-     * 而不是掉进虚空。
+     * 而不是掉进虚空。扫描上限裁剪到世界顶（带中心最高可到 BASE_Y+ALT_RANGE+BAND_HALF=332，
+     * 超过 319 的部分世界里放不下方块）。
      */
     public static int columnTopY(int x, int z) {
         double mask = horizontalMask(x, z);
         if (mask <= 0.02D) {
-            return Integer.MIN_VALUE;
+            return NO_SURFACE;
         }
         double center = bandCenter(x, z);
-        int top = (int) Math.floor(center + BAND_HALF);
+        int top = Math.min((int) Math.floor(center + BAND_HALF), WORLD_MIN_Y + WORLD_GEN_DEPTH - 1);
         int bottom = (int) Math.floor(center - BAND_HALF);
         for (int y = top; y >= bottom; y--) {
             if (densityAt(x, y, z, mask, center) > SOLID_THRESHOLD) {
                 return y;
             }
         }
-        return Integer.MIN_VALUE;
+        return NO_SURFACE;
     }
 
     private static boolean exposed(boolean[][][] solid, int ix, int iy, int iz, int height) {
@@ -369,7 +376,7 @@ public class CloudChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getGenDepth() {
-        return 384;
+        return WORLD_GEN_DEPTH;
     }
 
     @Override
@@ -379,7 +386,7 @@ public class CloudChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getMinY() {
-        return -64;
+        return WORLD_MIN_Y;
     }
 
     @Override
