@@ -422,11 +422,8 @@ public final class ModBlocks {
     public static final DeferredBlock<LiquidBlock> LIQUID_STARLIGHT = BLOCKS.registerBlock(
             "liquid_starlight",
             properties -> new LiquidBlock(ModFluids.LIQUID_STARLIGHT.get(), properties),
-            BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
-                    .replaceable().noCollission().strength(100.0F)
-                    .lightLevel(state -> 10)
-                    .pushReaction(PushReaction.DESTROY)
-                    .noLootTable()
-                    .liquid()
-                    .sound(SoundType.EMPTY));
+            // 照抄 oritech（1.21.1 版同样这么做）：直接复制原版水方块的属性，
+            // 这是 Xaero 采信我们 tint 的前提；自发光另外加。
+            BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.WATER)
+                    .lightLevel(state -> 10));
 }

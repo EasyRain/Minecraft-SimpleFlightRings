@@ -37,8 +37,8 @@ public final class StarlightFluidClient {
 
             @Override
             public int getTintColor() {
-                // 无坐标查询（地图 mod / 其它 mod）：给接近本体的深灰
-                return 0xFF2E2E34;
+                // 无坐标查询（地图 mod / 其它 mod）：中性深灰，和 26.1.2 保持一致
+                return 0xFF262626;
             }
 
             @Override
@@ -48,7 +48,7 @@ public final class StarlightFluidClient {
                 // 地图 mod（Xaero 用自己的 getter）要一个显眼的地图色；游戏内渲染给白
                 // 带坐标查询：地图 mod 给深灰，游戏内渲染不染色（贴图已是最终色）
                 return getter != null && getter.getClass().getName().startsWith("xaero.")
-                        ? 0xFF2E2E34 : 0xFFFFFFFF;
+                        ? 0xFF262626 : 0xFFFFFFFF;
             }
         }, ModFluids.LIQUID_STARLIGHT_TYPE.get());
     }
