@@ -1,6 +1,7 @@
 package com.flightring;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -41,5 +42,14 @@ public class CloudStairBlock extends StairBlock {
             return;
         }
         entity.makeStuckInBlock(state, net.minecraft.world.phys.Vec3.ZERO);
+    }
+
+    /**
+     * 半透明云材质的相邻面剔除：邻居也是云材质（云块本体或任一变体）时不画共享面，
+     * 否则两边各画一次，叠成可见的"纸片"。详见 {@link CloudBlock#isCloudMaterial}。
+     */
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState neighbour, Direction direction) {
+        return CloudBlock.isCloudMaterial(neighbour) || super.skipRendering(state, neighbour, direction);
     }
 }

@@ -88,7 +88,22 @@ public class CloudBlock extends Block {
      */
     @Override
     protected boolean skipRendering(BlockState state, BlockState neighbour, Direction direction) {
-        return neighbour.is(this) || super.skipRendering(state, neighbour, direction);
+        return isCloudMaterial(neighbour) || super.skipRendering(state, neighbour, direction);
+    }
+
+    /**
+     * 邻居是不是"云材质"（云块本体 + 它的半砖/楼梯/墙）。
+     * <p>
+     * 半透明方块相邻时，两边都会画各自的那个面，叠起来就是一张能看见的"纸片"。
+     * 原版玻璃的解法是 {@code skipRendering}：邻居也是玻璃就不画。云块本体早就有这个判定，
+     * 但**变体类（楼梯/半砖/墙）一直没有实现**，所以"变体 ↔ 云块""变体 ↔ 变体"之间的内面
+     * 照样重复绘制（用户 2026-11-29：楼梯看过去中间有一片、拐角发白）。
+     */
+    public static boolean isCloudMaterial(BlockState state) {
+        return state.getBlock() == ModBlocks.CLOUD_BLOCK.get()
+                || state.getBlock() == ModBlocks.CLOUD_BLOCK_SLAB.get()
+                || state.getBlock() == ModBlocks.CLOUD_BLOCK_STAIRS.get()
+                || state.getBlock() == ModBlocks.CLOUD_BLOCK_WALL.get();
     }
 
     static boolean isCloudDimension(BlockGetter level) {
