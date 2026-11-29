@@ -26,9 +26,8 @@ public class ModCreativeTabs {
                         }
                         // The soul-fed sculk ring is deliberately NOT listed here: it is a quest
                         // step, so it only exists once a player has fed it a Warden's soul.
-                        // 云层之上的方块（M1）
-                        // 云木（M5）
-                        // 云母木变体（M5）
+                        // 云层方块、云木、植物、流体桶等由 CloudCreativeTabContents 统一追加，
+                        // 它们在标签页构建完成后插入，顺序固定、不受注册时机影响。
                         output.accept(new ItemStack(ModItems.INDESTRUCTIBLE_CORE.get()));
                         output.accept(new ItemStack(ModItems.REFORGE_STONE.get()));
                         // The directed stone is one item whose name follows its mode, so show both kinds here.
