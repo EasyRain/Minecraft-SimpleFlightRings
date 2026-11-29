@@ -59,18 +59,20 @@ public class CloudVillageStructure extends Structure {
      * 选完才发现边缘贴不住的情况。现在默认与 80 对齐，并开放成 JSON 可调
      * （调小可以放宽落村率、调大更保守）。
      */
-    private static final int FOOTPRINT_RADIUS = 80;
+    private static final int FOOTPRINT_RADIUS = 60;
     /** 足迹采样密度：每轴最多约 41 个采样点。 */
     private static final int MAX_SAMPLES_PER_AXIS = 40;
     /** 默认：足迹内采到云柱的占比下限（云面够不够大）。 */
-    private static final double MIN_COVERAGE = 0.70;
+    private static final double MIN_COVERAGE = 0.60;
     /**
      * 默认：足迹内地表最高-最低的上限（太陡时街道贴地会把村子拉得散架）。
      * <p>
-     * 云层的落差本来就没有主世界陡，24 太宽松 —— 实测街道会顺着起伏爬到旁边的小云包上
-     * （用户 2026-11-29）。降到 12 仍然够用，而且能挡掉大部分"爬高"的选址。
+     * 云层的落差本来就没有主世界陡，24 太宽松；但实测降到 12 会把落村率压到 ~1.1%
+     * （离线下限：60m/0.70 覆盖率/12 → 每格 1.1%，平均村间距 3.6km，玩家"最近 5000 格外"）。
+     * 取 **20**：落村率回到 5.2%（约 1.7km 一个，与原 24 基本持平），仍然挡掉大片陡坡。
+     * 街道爬高已由 `getBaseHeight` 的 3×3 中值平滑 + 排除薄云片解决，不再依赖这个门槛。
      */
-    private static final int MAX_ROUGHNESS = 12;
+    private static final int MAX_ROUGHNESS = 20;
     /** 锚点（起点件地面）上限：+ 街道/建筑高度要留在世界内（世界顶 y=319）。 */
     private static final int MAX_ANCHOR_Y = 292;
 
@@ -81,7 +83,7 @@ public class CloudVillageStructure extends Structure {
     /** 候选锚点之间的最小间隔（格）：太近的候选足迹几乎一样，白试。 */
     private static final int CANDIDATE_SEPARATION = 24;
     /** 最多尝试几个候选锚点。 */
-    private static final int MAX_CANDIDATES = 4;
+    private static final int MAX_CANDIDATES = 8;
 
     public static final com.mojang.serialization.MapCodec<CloudVillageStructure> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
