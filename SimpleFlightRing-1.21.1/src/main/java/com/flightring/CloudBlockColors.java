@@ -100,8 +100,21 @@ public final class CloudBlockColors {
                 ModBlocks.THICK_CLOUD_BRICKS_SLAB.get(),
                 ModBlocks.THICK_CLOUD_BRICKS_STAIRS.get(),
                 ModBlocks.THICK_CLOUD_BRICKS_WALL.get(),
-                // 树叶：只染叶子，树干/木板保持原色
-                ModBlocks.CLOUD_LEAVES.get());
+                // 树叶 + 云木一族：整栋房子同一套群系色
+                ModBlocks.CLOUD_LEAVES.get(),
+                ModBlocks.CLOUD_PLANKS.get(),
+                ModBlocks.CLOUD_LOG.get(),
+                ModBlocks.CLOUD_WOOD.get(),
+                ModBlocks.STRIPPED_CLOUD_LOG.get(),
+                ModBlocks.STRIPPED_CLOUD_WOOD.get(),
+                ModBlocks.CLOUD_STAIRS.get(),
+                ModBlocks.CLOUD_SLAB.get(),
+                ModBlocks.CLOUD_FENCE.get(),
+                ModBlocks.CLOUD_FENCE_GATE.get(),
+                ModBlocks.CLOUD_DOOR.get(),
+                ModBlocks.CLOUD_TRAPDOOR.get(),
+                ModBlocks.CLOUD_BUTTON.get(),
+                ModBlocks.CLOUD_PRESSURE_PLATE.get());
 
         // 花草：只染云绒草和云絮花（极光花/阳光花各自只有一个群系，不需要）
         event.register(

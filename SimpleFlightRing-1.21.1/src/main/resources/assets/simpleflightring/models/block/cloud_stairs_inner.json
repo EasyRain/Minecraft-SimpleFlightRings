@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/inner_stairs",
+  "parent": "simpleflightring:block/tinted/inner_stairs",
   "textures": {
     "bottom": "simpleflightring:block/cloud_planks",
     "side": "simpleflightring:block/cloud_planks",

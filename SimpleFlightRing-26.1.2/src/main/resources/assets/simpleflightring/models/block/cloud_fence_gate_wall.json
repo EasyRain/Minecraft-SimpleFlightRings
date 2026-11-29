@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/template_fence_gate_wall",
+  "parent": "simpleflightring:block/tinted/template_fence_gate_wall",
   "textures": {
     "texture": "simpleflightring:block/cloud_planks"
   }

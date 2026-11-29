@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/pressure_plate_down",
+  "parent": "simpleflightring:block/tinted/pressure_plate_down",
   "textures": {
     "texture": "simpleflightring:block/cloud_planks"
   }

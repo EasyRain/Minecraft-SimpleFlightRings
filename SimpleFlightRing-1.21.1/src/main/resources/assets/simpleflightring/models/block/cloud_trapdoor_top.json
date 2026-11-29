@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/template_trapdoor_top",
+  "parent": "simpleflightring:block/tinted/template_trapdoor_top",
   "textures": {
     "texture": "simpleflightring:block/cloud_trapdoor"
   }

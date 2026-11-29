@@ -108,8 +108,23 @@ public final class CloudBlockTint {
                 ModBlocks.THICK_CLOUD_BRICKS_SLAB.get(),
                 ModBlocks.THICK_CLOUD_BRICKS_STAIRS.get(),
                 ModBlocks.THICK_CLOUD_BRICKS_WALL.get(),
-                // 树叶：只染叶子，树干/木板保持原色
-                ModBlocks.CLOUD_LEAVES.get());
+                // 树叶
+                ModBlocks.CLOUD_LEAVES.get(),
+                // 云木一族（房子/家具）：和云块同一套群系色，避免"一栋房子两个颜色"
+                ModBlocks.CLOUD_PLANKS.get(),
+                ModBlocks.CLOUD_LOG.get(),
+                ModBlocks.CLOUD_WOOD.get(),
+                ModBlocks.STRIPPED_CLOUD_LOG.get(),
+                ModBlocks.STRIPPED_CLOUD_WOOD.get(),
+                ModBlocks.CLOUD_LEAVES.get(),
+                ModBlocks.CLOUD_STAIRS.get(),
+                ModBlocks.CLOUD_SLAB.get(),
+                ModBlocks.CLOUD_FENCE.get(),
+                ModBlocks.CLOUD_FENCE_GATE.get(),
+                ModBlocks.CLOUD_DOOR.get(),
+                ModBlocks.CLOUD_TRAPDOOR.get(),
+                ModBlocks.CLOUD_BUTTON.get(),
+                ModBlocks.CLOUD_PRESSURE_PLATE.get());
 
         // 花草：只染云绒草和云絮花（极光花/阳光花各自只有一个群系，不需要）
         register(event, GRASS_TINT, ModBlocks.CLOUD_GRASS.get());

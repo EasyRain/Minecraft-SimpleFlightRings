@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/slab",
+  "parent": "simpleflightring:block/tinted/slab",
   "textures": {
     "bottom": "simpleflightring:block/cloud_planks",
     "side": "simpleflightring:block/cloud_planks",

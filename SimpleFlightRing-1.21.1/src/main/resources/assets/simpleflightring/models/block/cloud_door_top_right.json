@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/door_top_right",
+  "parent": "simpleflightring:block/tinted/door_top_right",
   "textures": {
     "bottom": "simpleflightring:block/cloud_door_bottom",
     "top": "simpleflightring:block/cloud_door_top"
