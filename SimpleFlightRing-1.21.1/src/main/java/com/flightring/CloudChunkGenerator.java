@@ -420,10 +420,12 @@ public class CloudChunkGenerator extends ChunkGenerator {
         lines.add("Patch strength: " + String.format("%.2f", patchStrength(pos.getX(), pos.getZ())));
     }
 
-    @Override
-    public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structures, RandomState randomState,
-                                                    long seed) {
-        return ChunkGeneratorStructureState.createForFlat(randomState, seed, this.biomeSource,
-                java.util.stream.Stream.empty());
-    }
+    /*
+     * 注意：**不要**在这里 override createState 去传空的结构集合。
+     * 之前为了"云维度里不生成结构"写成了
+     *   ChunkGeneratorStructureState.createForFlat(randomState, seed, biomeSource, Stream.empty())
+     * —— 那等于把本维度的所有结构集清空，`/locate structure` 和物理生成都会找不到任何结构。
+     * 现在直接继承 ChunkGenerator 的默认实现（内部是 createForNormal + 真实的结构集），
+     * 云之维度里就能正常生成云上村庄了。
+     */
 }

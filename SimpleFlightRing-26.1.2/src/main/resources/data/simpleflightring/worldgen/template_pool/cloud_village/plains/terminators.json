@@ -5,7 +5,7 @@
         "element_type": "minecraft:legacy_single_pool_element",
         "location": "simpleflightring:cloud_village/plains/terminators/terminator_01",
         "processors": "minecraft:street_plains",
-        "projection": "rigid"
+        "projection": "terrain_matching"
       },
       "weight": 1
     },
@@ -14,7 +14,7 @@
         "element_type": "minecraft:legacy_single_pool_element",
         "location": "simpleflightring:cloud_village/plains/terminators/terminator_02",
         "processors": "minecraft:street_plains",
-        "projection": "rigid"
+        "projection": "terrain_matching"
       },
       "weight": 1
     },
@@ -23,7 +23,7 @@
         "element_type": "minecraft:legacy_single_pool_element",
         "location": "simpleflightring:cloud_village/plains/terminators/terminator_03",
         "processors": "minecraft:street_plains",
-        "projection": "rigid"
+        "projection": "terrain_matching"
       },
       "weight": 1
     },
@@ -32,7 +32,7 @@
         "element_type": "minecraft:legacy_single_pool_element",
         "location": "simpleflightring:cloud_village/plains/terminators/terminator_04",
         "processors": "minecraft:street_plains",
-        "projection": "rigid"
+        "projection": "terrain_matching"
       },
       "weight": 1
     }
