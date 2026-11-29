@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "simpleflightring:block/liquid_starlight"
+      "model": "minecraft:block/water"
     }
   }
 }

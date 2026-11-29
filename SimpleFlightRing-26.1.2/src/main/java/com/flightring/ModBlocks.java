@@ -405,11 +405,9 @@ public final class ModBlocks {
     public static final DeferredBlock<LiquidBlock> LIQUID_STARLIGHT = BLOCKS.registerBlock(
             "liquid_starlight",
             properties -> new LiquidBlock(ModFluids.LIQUID_STARLIGHT.get(), properties),
-            properties -> properties.mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
-                    .replaceable().noCollision().strength(100.0F)
-                    .lightLevel(state -> 10)
-                    .pushReaction(PushReaction.DESTROY)
-                    .noLootTable()
-                    .liquid()
-                    .sound(SoundType.EMPTY));
+            // 照抄 oritech：直接复制原版水方块的属性（含 liquid/replaceable/noCollision/
+            // noLootTable/strength(100)/pushReaction(DESTROY)/sound(EMPTY)），再加自发光。
+            properties -> net.minecraft.world.level.block.state.BlockBehaviour.Properties
+                    .ofFullCopy(net.minecraft.world.level.block.Blocks.WATER)
+                    .lightLevel(state -> 10));
 }
