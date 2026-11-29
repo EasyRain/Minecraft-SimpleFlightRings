@@ -24,8 +24,8 @@ public final class StarlightFluidClient {
     private static final Material STILL = new Material(
             Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "block/liquid_starlight_still"));
 
-    /** oritech 的重油把 still 与 flowing 指向同一张贴图，这里照做。 */
-    private static final Material FLOWING = STILL;
+    private static final Material FLOWING = new Material(
+            Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "block/liquid_starlight_flow"));
 
     /**
      * tint：按调用方分两套颜色。
