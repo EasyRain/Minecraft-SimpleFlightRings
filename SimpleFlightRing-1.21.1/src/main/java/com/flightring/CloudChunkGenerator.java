@@ -448,10 +448,10 @@ public class CloudChunkGenerator extends ChunkGenerator {
      * 完全没有云的列返回 {@code minY + 1}（世界内的最小值），而不是 {@code minY - 1}：
      * 后者在世界外，任何拿它当坐标的调用方都会拿到非法高度（原版语义里高度永远 ≥ minY）。
      */
-    @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState randomState) {
-        int minY = this.getMinY();
-        int maxY = minY + this.getGenDepth();
+    /**
+     * 单列地表高度（云带本体，或"够厚"的云团顶）。{@code getBaseHeight} 与平滑都用它。
+     */
+    private static int rawSurfaceTop(int x, int z, int minY, int maxY, Heightmap.Types type) {
         double mask = horizontalMask(x, z);
         int top = Integer.MIN_VALUE;
         if (mask > 0.02) {
@@ -463,14 +463,9 @@ public class CloudChunkGenerator extends ChunkGenerator {
                 }
             }
         }
-        // OCEAN_FLOOR 只认云带本体；其它类型再把"云团顶"算进来
         boolean includePatches = type != Heightmap.Types.OCEAN_FLOOR && type != Heightmap.Types.OCEAN_FLOOR_WG;
         if (includePatches) {
             double strength = patchStrength(x, z);
-            // 只有"够厚"的云团才算地面。
-            // 高空薄云片只有 1~3 格厚（厚度 = round(strength*3)，见 fillFromNoise），
-            // 1~2 格的薄片是纯装饰：如果把它们算成地面高度，
-            // terrain_matching 的街道就会往上爬到这些浮空薄片上（用户 2026-11-29 实测）。
             int patchThickness = Math.max(1, (int) Math.round(strength * 3.0D));
             if (strength > 0.12 && patchThickness >= 3) {
                 int patchTopY = patchTop(x, z);
@@ -479,6 +474,42 @@ public class CloudChunkGenerator extends ChunkGenerator {
                 }
             }
         }
+        return top;
+    }
+
+    /**
+     * 3×3 中值：压掉单列尖峰。云层的细节噪声会造出"一格突起的云包"，
+     * `terrain_matching` 的街道会把整段路抬到这种单格凸起上（用户 2026-11-29 实测）。
+     * 中值只影响突起/凹陷的单列，平地和缓坡不受影响。
+     */
+    private static int smoothedSurfaceTop(int x, int z, int minY, int maxY, Heightmap.Types type) {
+        int[] tops = new int[9];
+        int n = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int t = rawSurfaceTop(x + dx, z + dz, minY, maxY, type);
+                if (t != Integer.MIN_VALUE) {
+                    tops[n++] = t;
+                }
+            }
+        }
+        if (n == 0) {
+            return Integer.MIN_VALUE;
+        }
+        java.util.Arrays.sort(tops, 0, n);
+        return tops[n / 2];
+    }
+
+    @Override
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState randomState) {
+        int minY = this.getMinY();
+        int maxY = minY + this.getGenDepth();
+        // 结构贴地用的是 *_WG 系列（getFirstFreeHeight），这里做单列尖峰平滑，
+        // 免得街道/地基爬到一格突起的云包上；其它高度图（生物生成、地图）保持原样不做平滑。
+        boolean smooth = type == Heightmap.Types.WORLD_SURFACE_WG || type == Heightmap.Types.OCEAN_FLOOR_WG;
+        int top = smooth
+                ? smoothedSurfaceTop(x, z, minY, maxY, type)
+                : rawSurfaceTop(x, z, minY, maxY, type);
         return top == Integer.MIN_VALUE ? minY + 1 : top + 1;
     }
 

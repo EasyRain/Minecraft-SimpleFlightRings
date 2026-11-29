@@ -64,8 +64,13 @@ public class CloudVillageStructure extends Structure {
     private static final int MAX_SAMPLES_PER_AXIS = 40;
     /** 默认：足迹内采到云柱的占比下限（云面够不够大）。 */
     private static final double MIN_COVERAGE = 0.70;
-    /** 默认：足迹内地表最高-最低的上限（太陡时街道贴地会把村子拉得散架）。 */
-    private static final int MAX_ROUGHNESS = 24;
+    /**
+     * 默认：足迹内地表最高-最低的上限（太陡时街道贴地会把村子拉得散架）。
+     * <p>
+     * 云层的落差本来就没有主世界陡，24 太宽松 —— 实测街道会顺着起伏爬到旁边的小云包上
+     * （用户 2026-11-29）。降到 12 仍然够用，而且能挡掉大部分"爬高"的选址。
+     */
+    private static final int MAX_ROUGHNESS = 12;
     /** 锚点（起点件地面）上限：+ 街道/建筑高度要留在世界内（世界顶 y=319）。 */
     private static final int MAX_ANCHOR_Y = 292;
 

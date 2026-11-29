@@ -9,5 +9,5 @@
   "max_distance_from_center": 80,
   "search_radius": 48,
   "min_coverage": 0.7,
-  "max_roughness": 24
+  "max_roughness": 12
 }
