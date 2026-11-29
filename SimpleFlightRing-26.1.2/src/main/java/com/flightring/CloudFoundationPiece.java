@@ -31,18 +31,23 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  */
 public class CloudFoundationPiece extends StructurePiece {
 
-    /** 锚点向下补多深：悬空楼层下面填出来的"云台"最大厚度。 */
-    public static final int FILL_DEPTH = 16;
-    /** 锚点向上最多削多高：把高出地基面的鼓包削平。 */
-    public static final int CARVE_HEIGHT = 16;
+    /** 锚点向下补多深：悬空楼层下面填出来的"云台"最大厚度（与选址门槛 max_roughness=24 配套）。 */
+    public static final int FILL_DEPTH = 24;
+    /** 锚点向上最多削多高：把高出地基面的鼓包削平（与选址门槛 max_roughness=24 配套）。 */
+    public static final int CARVE_HEIGHT = 24;
 
     /** 村庄地基面（建筑的地板层 = anchorY + 1）。 */
     private final int anchorY;
 
     public CloudFoundationPiece(int minX, int minZ, int maxX, int maxZ, int anchorY) {
         super(ModWorldGen.CLOUD_FOUNDATION_PIECE.get(), 0,
-                new BoundingBox(minX, anchorY + 1 - FILL_DEPTH, minZ,
-                                maxX, anchorY + CARVE_HEIGHT, maxZ));
+                new BoundingBox(minX,
+                                Math.max(anchorY + 1 - FILL_DEPTH, CloudChunkGenerator.WORLD_MIN_Y),
+                                minZ,
+                                maxX,
+                                Math.min(anchorY + CARVE_HEIGHT,
+                                         CloudChunkGenerator.WORLD_MIN_Y + CloudChunkGenerator.WORLD_GEN_DEPTH - 1),
+                                maxZ));
         this.anchorY = anchorY;
         this.setOrientation(null);
     }

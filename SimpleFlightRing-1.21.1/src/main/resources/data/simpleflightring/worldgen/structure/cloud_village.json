@@ -6,5 +6,8 @@
   "terrain_adaptation": "none",
   "start_pool": "simpleflightring:cloud_village/plains/town_centers",
   "size": 6,
-  "max_distance_from_center": 80
+  "max_distance_from_center": 80,
+  "search_radius": 48,
+  "min_coverage": 0.7,
+  "max_roughness": 24
 }
