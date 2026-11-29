@@ -176,10 +176,11 @@ public class CloudChunkGenerator extends ChunkGenerator {
     }
 
     /** 该水平坐标是否落在某个村庄的（外扩 {@link #VILLAGE_PATCH_PAD} 格）包围盒内。 */
-    private static boolean insideVillage(int x, int z, List<net.minecraft.world.phys.AABB> boxes) {
-        for (net.minecraft.world.phys.AABB box : boxes) {
-            if (x >= box.minX - VILLAGE_PATCH_PAD && x <= box.maxX + VILLAGE_PATCH_PAD
-                    && z >= box.minZ - VILLAGE_PATCH_PAD && z <= box.maxZ + VILLAGE_PATCH_PAD) {
+    private static boolean insideVillage(int x, int z,
+                                         List<net.minecraft.world.level.levelgen.structure.BoundingBox> boxes) {
+        for (net.minecraft.world.level.levelgen.structure.BoundingBox box : boxes) {
+            if (x >= box.minX() - VILLAGE_PATCH_PAD && x <= box.maxX() + VILLAGE_PATCH_PAD
+                    && z >= box.minZ() - VILLAGE_PATCH_PAD && z <= box.maxZ() + VILLAGE_PATCH_PAD) {
                 return true;
             }
         }
@@ -220,14 +221,18 @@ public class CloudChunkGenerator extends ChunkGenerator {
         int height = wy1 - wy0 + 1;
 
         // 村庄包围盒（水平范围）：这些区域里不再生成高空薄云片。
-        // 用 chunk.getAllStarts()（STRUCTURE_STARTS 阶段已经填好），不去碰 StructureManager 的
-        // startsForStructure —— 那会在世界生成期间触发相邻区块的结构计算，有递归/死锁风险。
-        final List<net.minecraft.world.phys.AABB> villageBoxes = new java.util.ArrayList<>();
-        for (java.util.Map.Entry<net.minecraft.world.level.levelgen.structure.Structure,
-                net.minecraft.world.level.levelgen.structure.StructureStart> entry
-                : chunk.getAllStarts().entrySet()) {
-            if (entry.getKey().type() == ModWorldGen.CLOUD_VILLAGE_TYPE.get() && entry.getValue().isValid()) {
-                villageBoxes.add(net.minecraft.world.phys.AABB.of(entry.getValue().getBoundingBox()));
+        // ★ 必须用 StructureManager.startsForStructure（原版 Beardifier 就是这么拿的）：
+        // 它会按需把相邻区块推进到 STRUCTURE_REFERENCES，从而"看见"起点在本区块之外的村庄；
+        // 而 chunk.getAllStarts() 在 NOISE 阶段只含本区块自己的 start，拿不到邻居的（实测漏避让）。
+        final List<net.minecraft.world.level.levelgen.structure.BoundingBox> villageBoxes =
+                new java.util.ArrayList<>();
+        if (structureManager != null) {
+            for (net.minecraft.world.level.levelgen.structure.StructureStart start
+                    : structureManager.startsForStructure(pos,
+                    structure -> structure.type() == ModWorldGen.CLOUD_VILLAGE_TYPE.get())) {
+                if (start.isValid()) {
+                    villageBoxes.add(start.getBoundingBox());
+                }
             }
         }
 
