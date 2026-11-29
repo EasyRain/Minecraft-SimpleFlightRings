@@ -46,6 +46,14 @@ public class FlightRingMod {
         // Our dodge attribute has to be part of the player's attribute supplier to be applied.
         modEventBus.addListener(EntityAttributeModificationEvent.class, ModAttributes::onEntityAttributeModification);
 
+        // 村民认床：原版 HOME 兴趣点是**硬编码**的 16 张床（PoiTypes.BEDS），不像方块标签那样可扩展，
+        // 所以自定义床必须用 NeoForge 的 ExtendPoiTypesEvent 把自己的方块状态挂到 minecraft:home 上，
+        // 否则村民不会把它当床位（不认领、不睡觉、村庄人口统计里也不算）。
+        modEventBus.addListener(net.neoforged.neoforge.common.world.poi.ExtendPoiTypesEvent.class,
+                event -> event.addBlockToPoi(
+                        net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME,
+                        ModBlocks.THICK_CLOUD_BED.get()));
+
         // Client config (HUD flight timer): config/simpleflightring-client.toml
         ModList.get().getModContainerById(MODID).ifPresent(container ->
                 container.registerConfig(ModConfig.Type.CLIENT, FlightRingConfig.SPEC));
