@@ -50,9 +50,15 @@ public class FlightRingMod {
         // 所以自定义床必须用 NeoForge 的 ExtendPoiTypesEvent 把自己的方块状态挂到 minecraft:home 上，
         // 否则村民不会把它当床位（不认领、不睡觉、村庄人口统计里也不算）。
         modEventBus.addListener(net.neoforged.neoforge.common.world.poi.ExtendPoiTypesEvent.class,
-                event -> event.addBlockToPoi(
+                event -> event.addStatesToPoi(
                         net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME,
-                        ModBlocks.THICK_CLOUD_BED.get()));
+                        ModBlocks.THICK_CLOUD_BED.get().getStateDefinition().getPossibleStates().stream()
+                                // ★ 只登记 HEAD 那半张床：原版 BEDS 集合就是这么过滤的
+                                //   （`filter(state.getValue(BedBlock.PART) == BedPart.HEAD)`）。
+                                //   把 FOOT 也登记会让村民认领脚边那半，躺下来就差一格（用户 2026-11-29 实测）。
+                                .filter(state -> state.getValue(net.minecraft.world.level.block.BedBlock.PART)
+                                        == net.minecraft.world.level.block.state.properties.BedPart.HEAD)
+                                .collect(java.util.stream.Collectors.toSet())));
 
         // Client config (HUD flight timer): config/simpleflightring-client.toml
         ModList.get().getModContainerById(MODID).ifPresent(container ->
