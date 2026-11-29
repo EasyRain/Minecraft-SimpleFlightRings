@@ -495,17 +495,10 @@ public class CloudChunkGenerator extends ChunkGenerator {
                 }
             }
         }
-        boolean includePatches = type != Heightmap.Types.OCEAN_FLOOR && type != Heightmap.Types.OCEAN_FLOOR_WG;
-        if (includePatches) {
-            double strength = patchStrength(x, z);
-            int patchThickness = Math.max(1, (int) Math.round(strength * 3.0D));
-            if (strength > 0.12 && patchThickness >= 3) {
-                int patchTopY = patchTop(x, z);
-                if (top == Integer.MIN_VALUE || Math.abs(patchTopY - top) >= 8) {
-                    top = Math.max(top, patchTopY);
-                }
-            }
-        }
+        // ★ 高空薄云片（patchTop）**一律不算地面**。它们只有 1~3 格厚，是纯装饰；
+        // 一旦算进高度：terrain_matching 的街道会爬到薄片上；而村庄范围内的薄片现在被
+        // 显式跳过（insideVillage），高度却仍按薄片报 ⇒ 路灯/家具悬在原地（用户 2026-11-29 两次实测）。
+        // 高度只认云带本体，和"真正能站立的地形"保持一致。
         return top;
     }
 
