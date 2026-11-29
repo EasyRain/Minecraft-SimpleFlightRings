@@ -73,6 +73,9 @@ public class CloudChunkGenerator extends ChunkGenerator {
     /** 允许云垫向上溢出的格数（云垫会高出云带窗口）。 */
     private static final int BEARD_MARGIN = 24;
 
+    /** 村庄包围盒外扩多少格就不生成薄云片（留一点余量给街道/建筑的边缘）。 */
+    private static final int VILLAGE_PATCH_PAD = 8;
+
     private static final double BAND_WEIGHT = 1.25;
     private static final double DETAIL = 0.55;
     private static final double SOLID_THRESHOLD = 0.52;
@@ -172,6 +175,17 @@ public class CloudChunkGenerator extends ChunkGenerator {
         return BASE_Y + 55 + (int) Math.round(CloudNoise.fbm(x, z, 160.0, 2, SEED_PATCH_ALT) * 22.0);
     }
 
+    /** 该水平坐标是否落在某个村庄的（外扩 {@link #VILLAGE_PATCH_PAD} 格）包围盒内。 */
+    private static boolean insideVillage(int x, int z, List<net.minecraft.world.phys.AABB> boxes) {
+        for (net.minecraft.world.phys.AABB box : boxes) {
+            if (x >= box.minX - VILLAGE_PATCH_PAD && x <= box.maxX + VILLAGE_PATCH_PAD
+                    && z >= box.minZ - VILLAGE_PATCH_PAD && z <= box.maxZ + VILLAGE_PATCH_PAD) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private BlockState cloud() {
         return ModBlocks.CLOUD_BLOCK.get().defaultBlockState();
     }
@@ -204,6 +218,18 @@ public class CloudChunkGenerator extends ChunkGenerator {
         int wy0 = Math.max(minY, (int) Math.floor(minCenter - BAND_HALF) - SHELL);
         int wy1 = Math.min(maxY - 1, (int) Math.ceil(maxCenter + BAND_HALF) + SHELL + BEARD_MARGIN);
         int height = wy1 - wy0 + 1;
+
+        // 村庄包围盒（水平范围）：这些区域里不再生成高空薄云片。
+        // 用 chunk.getAllStarts()（STRUCTURE_STARTS 阶段已经填好），不去碰 StructureManager 的
+        // startsForStructure —— 那会在世界生成期间触发相邻区块的结构计算，有递归/死锁风险。
+        final List<net.minecraft.world.phys.AABB> villageBoxes = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<net.minecraft.world.level.levelgen.structure.Structure,
+                net.minecraft.world.level.levelgen.structure.StructureStart> entry
+                : chunk.getAllStarts().entrySet()) {
+            if (entry.getKey().type() == ModWorldGen.CLOUD_VILLAGE_TYPE.get() && entry.getValue().isValid()) {
+                villageBoxes.add(net.minecraft.world.phys.AABB.of(entry.getValue().getBoundingBox()));
+            }
+        }
 
         // 结构地形垫（原版 beard）：只有 terrainAdjustment != NONE 的结构、且是 rigid 部件才会计入
         final net.minecraft.world.level.levelgen.Beardifier beard = structureManager == null
@@ -312,7 +338,9 @@ public class CloudChunkGenerator extends ChunkGenerator {
 
                 // 高空薄云片
                 double strength = DEBUG_THICK_ONLY ? 0.0 : patchStrength(x, z);
-                if (strength > 0.12) {
+                // 村庄包围盒内不生成薄云片：否则街道（terrain_matching）会爬到浮空薄片上，
+                // 出现"村庄建到上面一层云"的观感（用户 2026-11-29）。
+                if (strength > 0.12 && !insideVillage(x, z, villageBoxes)) {
                     int patchTopY = patchTop(x, z);
                     int top = columnTop[ix][iz];
                     if (top == Integer.MIN_VALUE || Math.abs(patchTopY - top) >= 8) {
