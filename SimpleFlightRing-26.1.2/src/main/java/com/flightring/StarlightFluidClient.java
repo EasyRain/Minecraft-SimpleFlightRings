@@ -44,8 +44,13 @@ public final class StarlightFluidClient {
      */
     private static final int WORLD_TINT = 0xFFFFFFFF;
 
-    /** 地图上的颜色：深灰（星液本体是黑底占大头）。 */
-    private static final int MAP_TINT = 0xFF23232B;
+    /**
+     * 地图上的颜色：中性深灰（R=G=B，不发紫不偏蓝）。
+     * <p>
+     * 实测地图像素就是这个值本身 ⇒ 想多深/多浅直接改这里；
+     * 注意 Xaero 会做一定提亮，所以给纯黑也会显示成深灰。
+     */
+    private static final int MAP_TINT = 0xFF262626;
 
     private static final FluidTintSource STARLIGHT_TINT = new FluidTintSource() {
         @Override
