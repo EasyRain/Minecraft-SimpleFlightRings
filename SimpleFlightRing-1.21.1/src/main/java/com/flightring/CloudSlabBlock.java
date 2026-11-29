@@ -45,8 +45,12 @@ public class CloudSlabBlock extends SlabBlock {
     }
 
     /**
-     * 半透明云材质的相邻面剔除：邻居也是云材质（云块本体或任一变体）时不画共享面，
-     * 否则两边各画一次，叠成可见的"纸片"。详见 {@link CloudBlock#isCloudMaterial}。
+     * 半透明云材质的相邻面剔除。
+     * <p>
+     * 这里**可以**对任意云材质邻居剔除共享面：我们只是变体（局部方块），
+     * 邻居是完整云块时它会照画自己那一整面、正好盖住边界；邻居也是变体时两边互盖。
+     * 反过来「完整云块对本变体」那一侧**不能**剔除 —— 那会把露在外面的部分挖掉（露洞），
+     * 见 {@link CloudBlock#skipRendering}。
      */
     @Override
     protected boolean skipRendering(BlockState state, BlockState neighbour, Direction direction) {

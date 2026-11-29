@@ -87,7 +87,16 @@ public class CloudBlock extends Block {
      */
     @Override
     protected boolean skipRendering(BlockState state, BlockState neighbour, Direction direction) {
-        return isCloudMaterial(neighbour) || super.skipRendering(state, neighbour, direction);
+        // 只有"邻居也是完整云块"才整面剔除。
+        // 对半砖/楼梯/墙**不能**剔除：它们只占了一部分面，整面剔除会把露出来的那部分也挖掉（露洞）。
+        // 那种情况下由变体自己剔除它的边界面（见 CloudSlabBlock/CloudStairBlock/CloudWallBlock），
+        // 我们这边照画完整的那个面，刚好把边界盖住。
+        return isFullCloudCube(neighbour) || super.skipRendering(state, neighbour, direction);
+    }
+
+    /** 邻居是不是"完整的云块本体"（不是半砖/楼梯/墙这类只占一部分面的变体）。 */
+    public static boolean isFullCloudCube(BlockState state) {
+        return state.getBlock() == ModBlocks.CLOUD_BLOCK.get();
     }
 
     /**
