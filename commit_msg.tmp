@@ -1,23 +1,19 @@
-云上村庄改成自定义结构类型：用云层噪声算高度，没云不生成
+云维度结构填缝：把原版 Beardifier 接进云生成器，悬空部件底下自动长锥形云垫
 
-用户实测：固定 y=310 后村庄整片浮在虚空上。
+用户要求：原版生成器会给每栋 rigid 建筑的包围盒下方用噪声把地形填出来（锥形土垫），我们也加。
 
-根本问题：原版 jigsaw + `project_start_to_heightmap` 在 STRUCTURE_STARTS 阶段就要读高度图，
-那时区块还没有地形；云维度又是斑块地形 ⇒ 要么落到虚空底、要么强行固定 Y 后悬空。
+做法（两版 `CloudChunkGenerator.fillFromNoise`）：
+- 用原版 `Beardifier.forStructuresInChunk(structureManager, chunkPos)` 拿到本区块附近
+  所有 `terrainAdaptation != NONE` 的结构部件（只有 `Projection.RIGID` 的部件会计入，
+  正好对应"整栋建筑"）；
+- 密度判定从 `densityAt(...) <= SOLID_THRESHOLD` 改成
+  `density + beard.compute(ctx) * BEARD_WEIGHT <= SOLID_THRESHOLD`
+  —— 高斯核在部件下方抬高密度，离得越远越弱，于是自然形成锥形云垫；
+- 高度窗口向上留 `BEARD_MARGIN = 24` 格，让云垫可以高出云带；
+- 完全没有云的列（`mask <= 0.02`）在存在 beard 时也参与填充，这样悬空部件下方也能长出垫子；
+- 结构 JSON 的 `terrain_adaptation` 由 `none` 改为 **`beard_thin`**（否则 Beardifier 不会计入）。
 
-于是新增自定义结构类型 `simpleflightring:cloud_village`（`CloudVillageStructure extends Structure`）：
-- `CloudChunkGenerator.columnTopY(x, z)`：直接用生成器自己的 `horizontalMask` /
-  `bandCenter` / `densityAt` 求出**云柱顶部 Y**，没有云的列返回 `Integer.MIN_VALUE`；
-- `findGenerationPoint()`：取区块中心列，`top == MIN_VALUE` 就 `Optional.empty()`（这一列不生成村庄），
-  否则以 `top + 1` 为原点调 `JigsawPlacement.addPieces(...)`（不再传 heightmap 投影）；
-- 结构类型通过 `ModWorldGen.STRUCTURE_TYPES` 注册（`StructureType` 要 `MapCodec`，不是 `Codec`）。
+`BEARD_WEIGHT = 2.0`（原版在它自己的密度单位里用 0.8；我们的密度阈值是 0.52 的自定义单位，
+先用 2.0，观感如果太细/太粗再调这个常量）。
 
-结构 JSON 改为：
-`type: simpleflightring:cloud_village` + `start_pool` / `size` / `max_distance_from_center`
-+ `biomes` / `step` / `spawn_overrides` / `terrain_adaptation: none`。
-
-API 差异：1.21.1 用 `registryOrThrow(...).getHolderOrThrow(...)`；26.x 用
-`lookupOrThrow(...).getOrThrow(...)`，且 `max_distance_from_center` 是 `JigsawStructure.MaxDistance`
-（26.x 可直接写 int）。街道投影脚本里已切回 rigid（村庄平铺在云柱顶）。
-
-两版 BUILD SUCCESSFUL（13s / 9s），已部署四处。
+两版 BUILD SUCCESSFUL（15s / 12s），已部署四处。

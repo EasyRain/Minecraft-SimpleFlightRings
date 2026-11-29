@@ -61,6 +61,18 @@ public class CloudChunkGenerator extends ChunkGenerator {
     /** 云皮厚度（格）：距离空气这么多格以内都算"壳"。 */
     public static final int SHELL = 2;
 
+    /**
+     * 结构"填缝"（terrain adaptation）强度系数。
+     * <p>
+     * 直接复用原版 {@code Beardifier} 的贡献：每栋 rigid 建筑包围盒下方按高斯核把密度抬起来，
+     * 我们把它加到自己的密度上、和 {@link #SOLID_THRESHOLD} 比较，于是悬空部件底下会自动
+     * 长出锥形云垫（就是原版村庄那种土垫，只是换成云）。
+     */
+    private static final double BEARD_WEIGHT = 2.0D;
+
+    /** 允许云垫向上溢出的格数（云垫会高出云带窗口）。 */
+    private static final int BEARD_MARGIN = 24;
+
     private static final double BAND_WEIGHT = 1.25;
     private static final double DETAIL = 0.55;
     private static final double SOLID_THRESHOLD = 0.52;
@@ -190,8 +202,31 @@ public class CloudChunkGenerator extends ChunkGenerator {
             }
         }
         int wy0 = Math.max(minY, (int) Math.floor(minCenter - BAND_HALF) - SHELL);
-        int wy1 = Math.min(maxY - 1, (int) Math.ceil(maxCenter + BAND_HALF) + SHELL);
+        int wy1 = Math.min(maxY - 1, (int) Math.ceil(maxCenter + BAND_HALF) + SHELL + BEARD_MARGIN);
         int height = wy1 - wy0 + 1;
+
+        // 结构地形垫（原版 beard）：只有 terrainAdjustment != NONE 的结构、且是 rigid 部件才会计入
+        final net.minecraft.world.level.levelgen.Beardifier beard = structureManager == null
+                ? null
+                : net.minecraft.world.level.levelgen.Beardifier.forStructuresInChunk(structureManager, pos);
+        final int[] beardPos = new int[3];
+        final net.minecraft.world.level.levelgen.DensityFunction.FunctionContext beardContext =
+                new net.minecraft.world.level.levelgen.DensityFunction.FunctionContext() {
+                    @Override
+                    public int blockX() {
+                        return beardPos[0];
+                    }
+
+                    @Override
+                    public int blockY() {
+                        return beardPos[1];
+                    }
+
+                    @Override
+                    public int blockZ() {
+                        return beardPos[2];
+                    }
+                };
 
         // ---- 第一步：实心体（厚云块），洞穴直接排除 ----
         boolean[][][] solid = new boolean[NEIGHBOURHOOD][height][NEIGHBOURHOOD];
@@ -206,13 +241,23 @@ public class CloudChunkGenerator extends ChunkGenerator {
                 int x = originX + ix;
                 int z = originZ + iz;
                 double mask = horizontalMask(x, z);
-                if (mask <= 0.02) {
+                boolean emptyColumn = mask <= 0.02;
+                if (emptyColumn && beard == null) {
                     continue;
                 }
                 double center = bandCenter(x, z);
                 for (int iy = 0; iy < height; iy++) {
                     int y = wy0 + iy;
-                    if (densityAt(x, y, z, mask, center) <= SOLID_THRESHOLD) {
+                    double density = emptyColumn ? Double.NEGATIVE_INFINITY
+                            : densityAt(x, y, z, mask, center);
+                    if (beard != null) {
+                        beardPos[0] = x;
+                        beardPos[1] = y;
+                        beardPos[2] = z;
+                        double beardValue = beard.compute(beardContext) * BEARD_WEIGHT;
+                        density = density == Double.NEGATIVE_INFINITY ? beardValue : density + beardValue;
+                    }
+                    if (density <= SOLID_THRESHOLD) {
                         continue;
                     }
                     solid[ix][iy][iz] = true;
