@@ -51,8 +51,15 @@ import java.util.Optional;
  */
 public class CloudVillageStructure extends Structure {
 
-    /** 足迹预检的名义半径（格）：典型村庄 union 半径约 60。 */
-    private static final int FOOTPRINT_RADIUS = 60;
+    /**
+     * 足迹预检半径默认值（格）。
+     * <p>
+     * 早期用 60（"典型村庄 union 半径"），但结构允许延展到
+     * {@code max_distance_from_center}（默认 80）⇒ 会有实际足迹超出预检范围、
+     * 选完才发现边缘贴不住的情况。现在默认与 80 对齐，并开放成 JSON 可调
+     * （调小可以放宽落村率、调大更保守）。
+     */
+    private static final int FOOTPRINT_RADIUS = 80;
     /** 足迹采样密度：每轴最多约 41 个采样点。 */
     private static final int MAX_SAMPLES_PER_AXIS = 40;
     /** 默认：足迹内采到云柱的占比下限（云面够不够大）。 */
@@ -85,7 +92,10 @@ public class CloudVillageStructure extends Structure {
             Codec.doubleRange(0.25, 1.0).optionalFieldOf("min_coverage", MIN_COVERAGE)
                     .forGetter(s -> s.minCoverage),
             Codec.intRange(2, 24).optionalFieldOf("max_roughness", MAX_ROUGHNESS)
-                    .forGetter(s -> s.maxRoughness)
+                    .forGetter(s -> s.maxRoughness),
+            // 足迹预检半径：默认 80（与 max_distance_from_center 对齐）
+            Codec.intRange(16, 128).optionalFieldOf("footprint_radius", FOOTPRINT_RADIUS)
+                    .forGetter(s -> s.footprintRadius)
     ).apply(instance, CloudVillageStructure::new));
 
     private final ResourceKey<StructureTemplatePool> startPool;
@@ -94,10 +104,11 @@ public class CloudVillageStructure extends Structure {
     private final int searchRadius;
     private final double minCoverage;
     private final int maxRoughness;
+    private final int footprintRadius;
 
     public CloudVillageStructure(StructureSettings settings, ResourceKey<StructureTemplatePool> startPool,
                                  int size, int maxDistanceFromCenter,
-                                 int searchRadius, double minCoverage, int maxRoughness) {
+                                 int searchRadius, double minCoverage, int maxRoughness, int footprintRadius) {
         super(settings);
         this.startPool = startPool;
         this.size = size;
@@ -105,6 +116,7 @@ public class CloudVillageStructure extends Structure {
         this.searchRadius = searchRadius;
         this.minCoverage = minCoverage;
         this.maxRoughness = maxRoughness;
+        this.footprintRadius = footprintRadius;
     }
 
     @Override
@@ -155,7 +167,7 @@ public class CloudVillageStructure extends Structure {
      * 名义半径 60 覆盖典型村庄 union 的量级即可；真正的贴合交给 terrain_matching。
      */
     private boolean candidatePasses(int ax, int az) {
-        int span = FOOTPRINT_RADIUS;
+        int span = this.footprintRadius;
         int step = Math.max(3, (span * 2 + MAX_SAMPLES_PER_AXIS - 1) / MAX_SAMPLES_PER_AXIS);
         List<Integer> tops = new ArrayList<>();
         int total = 0;

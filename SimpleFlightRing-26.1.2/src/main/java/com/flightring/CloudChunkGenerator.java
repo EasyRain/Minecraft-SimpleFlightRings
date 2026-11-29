@@ -433,6 +433,20 @@ public class CloudChunkGenerator extends ChunkGenerator {
         return WORLD_MIN_Y;
     }
 
+    /**
+     * 某一列"第一个空位"的 Y（原版 {@code getBaseHeight} 语义：返回地表之上第一个可放置的 y）。
+     * <p>
+     * 本维度只有一层不透明地形（云带）+ 其上的云团，没有液体、也没有高出地形的树叶，
+     * 所以三种高度图**基本重合**；但为了不误导调用方，仍按类型区分：
+     * <ul>
+     *   <li>{@code WORLD_SURFACE*} / {@code MOTION_BLOCKING*}：算上云团顶（{@link #patchTop}），
+     *       因为玩家/生物确实能站在云团上；</li>
+     *   <li>{@code OCEAN_FLOOR*}：**只算云带本体**（不含云团），语义是"水底"——
+     *       本维度没有水，取"可站立地形的最低层"最接近原版含义。</li>
+     * </ul>
+     * 完全没有云的列返回 {@code minY + 1}（世界内的最小值），而不是 {@code minY - 1}：
+     * 后者在世界外，任何拿它当坐标的调用方都会拿到非法高度（原版语义里高度永远 ≥ minY）。
+     */
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState randomState) {
         int minY = this.getMinY();
@@ -448,14 +462,18 @@ public class CloudChunkGenerator extends ChunkGenerator {
                 }
             }
         }
-        double strength = patchStrength(x, z);
-        if (strength > 0.12) {
-            int patchTopY = patchTop(x, z);
-            if (top == Integer.MIN_VALUE || Math.abs(patchTopY - top) >= 8) {
-                top = Math.max(top, patchTopY);
+        // OCEAN_FLOOR 只认云带本体；其它类型再把"云团顶"算进来
+        boolean includePatches = type != Heightmap.Types.OCEAN_FLOOR && type != Heightmap.Types.OCEAN_FLOOR_WG;
+        if (includePatches) {
+            double strength = patchStrength(x, z);
+            if (strength > 0.12) {
+                int patchTopY = patchTop(x, z);
+                if (top == Integer.MIN_VALUE || Math.abs(patchTopY - top) >= 8) {
+                    top = Math.max(top, patchTopY);
+                }
             }
         }
-        return top == Integer.MIN_VALUE ? minY - 1 : top + 1;
+        return top == Integer.MIN_VALUE ? minY + 1 : top + 1;
     }
 
     @Override
