@@ -466,7 +466,12 @@ public class CloudChunkGenerator extends ChunkGenerator {
         boolean includePatches = type != Heightmap.Types.OCEAN_FLOOR && type != Heightmap.Types.OCEAN_FLOOR_WG;
         if (includePatches) {
             double strength = patchStrength(x, z);
-            if (strength > 0.12) {
+            // 只有"够厚"的云团才算地面。
+            // 高空薄云片只有 1~3 格厚（厚度 = round(strength*3)，见 fillFromNoise），
+            // 1~2 格的薄片是纯装饰：如果把它们算成地面高度，
+            // terrain_matching 的街道就会往上爬到这些浮空薄片上（用户 2026-11-29 实测）。
+            int patchThickness = Math.max(1, (int) Math.round(strength * 3.0D));
+            if (strength > 0.12 && patchThickness >= 3) {
                 int patchTopY = patchTop(x, z);
                 if (top == Integer.MIN_VALUE || Math.abs(patchTopY - top) >= 8) {
                     top = Math.max(top, patchTopY);
