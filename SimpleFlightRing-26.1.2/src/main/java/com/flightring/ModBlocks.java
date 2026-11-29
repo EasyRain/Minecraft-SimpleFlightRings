@@ -53,10 +53,7 @@ public final class ModBlocks {
             CloudBlock::new,
             properties -> properties.mapColor(net.minecraft.world.level.material.MapColor.SNOW).strength(0.5F)
                     .sound(ModSounds.CLOUD_SOUND_TYPE)
-                    // ★ 不要用 noOcclusion()：云皮是实心不透明立方体，noOcclusion 会让网格器
-                    // 认为"邻居挡不住视线"，于是相邻方块的内部面全部照画 —— 表现为楼梯/台阶
-                    // 中间能看到一片、以及贴面处和云皮 z-fighting 发白（用户 2026-11-29）。
-                    // （thick_cloud_block 早先就因此去掉过 noOcclusion，见那边的注释。）
+                    .noOcclusion()
                     // ★ forceSolidOn：让 blocksMotion()/legacySolid 为真。
                     // 我们的碰撞形状是带上下文的动态形状，缓存里是空的 => 默认 legacySolid=false
                     // => MOTION_BLOCKING 高度图跳过云皮、把地面认成云皮下面的厚云块，
