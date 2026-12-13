@@ -68,6 +68,31 @@ public class FlightRingMod {
         ModList.get().getModContainerById(MODID).ifPresent(container ->
                 container.registerConfig(ModConfig.Type.COMMON, BrokenConfig.SPEC));
 
+        // 1.21.1 **不支持**模型 JSON 里的 `render_type`（只有 1.21.4+ 才认），
+        // 所以门的玻璃窗、活板门、花草这些"带透明像素"的方块必须在代码里登记渲染层，
+        // 否则透明像素会按不透明层渲染成**黑色**（用户 2026-12-13 实测门/活板门中间发黑）。
+        if (FMLLoader.getDist() == Dist.CLIENT) {
+            modEventBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class, event ->
+                    event.enqueueWork(() -> {
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_DOOR.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_TRAPDOOR.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_LEAVES.get(), net.minecraft.client.renderer.RenderType.cutoutMipped());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_GRASS.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_BLOOM.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.SUNLIGHT_BLOOM.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.AURORA_BLOOM.get(), net.minecraft.client.renderer.RenderType.cutout());
+                        net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                                ModBlocks.CLOUD_SAPLING.get(), net.minecraft.client.renderer.RenderType.cutout());
+                    }));
+        }
+
         // Client-only: HUD flight timer layer (fires on the mod event bus).
         if (FMLLoader.getDist() == Dist.CLIENT) {
             modEventBus.addListener(RegisterGuiLayersEvent.class, FlightHud::onRegisterGuiLayers);

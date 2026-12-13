@@ -2,5 +2,6 @@
   "parent": "simpleflightring:block/tinted/template_trapdoor_top",
   "textures": {
     "texture": "simpleflightring:block/cloud_trapdoor"
-  }
+  },
+  "render_type": "minecraft:cutout"
 }
