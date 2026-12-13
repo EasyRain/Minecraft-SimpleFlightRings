@@ -7,7 +7,7 @@
   },
   "structures": [
     {
-      "structure": "simpleflightring:cloud_altar",
+      "structure": "simpleflightring:altar",
       "weight": 1
     }
   ]
