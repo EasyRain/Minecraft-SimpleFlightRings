@@ -2,8 +2,14 @@
   "type": "minecraft:chest",
   "pools": [
     {
-      "type": "minecraft:loot_table",
-      "value": "minecraft:chests/village/village_weaponsmith"
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "minecraft:chests/village/village_weaponsmith"
+        }
+      ]
     },
     {
       "rolls": 1.0,
@@ -24,13 +30,13 @@
     {
       "rolls": 1.0,
       "bonus_rolls": 0.0,
-      "entries": [
+      "conditions": [
         {
-          "type": "minecraft:tag",
-          "name": "simpleflightring:relic_rings",
-          "expand": true,
-          "weight": 0
-        },
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ],
+      "entries": [
         {
           "type": "minecraft:tag",
           "name": "simpleflightring:affix_rings",
@@ -41,12 +47,6 @@
               "function": "simpleflightring:roll_affix"
             }
           ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.15
         }
       ]
     }
