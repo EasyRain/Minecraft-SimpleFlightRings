@@ -2,7 +2,7 @@
   "fallback": "minecraft:empty",
   "elements": [
     {
-      "weight": 55,
+      "weight": 50,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_long_pillar",
@@ -11,7 +11,7 @@
       }
     },
     {
-      "weight": 30,
+      "weight": 28,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_long_pillar_chipped",
@@ -20,7 +20,7 @@
       }
     },
     {
-      "weight": 15,
+      "weight": 14,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_long_pillar_broken",
@@ -29,7 +29,16 @@
       }
     },
     {
-      "weight": 55,
+      "weight": 8,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "simpleflightring:altar/altar_long_pillar_none",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 50,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_short_pillar",
@@ -38,7 +47,7 @@
       }
     },
     {
-      "weight": 30,
+      "weight": 28,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_short_pillar_chipped",
@@ -47,10 +56,19 @@
       }
     },
     {
-      "weight": 15,
+      "weight": 14,
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "simpleflightring:altar/altar_short_pillar_broken",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 8,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "simpleflightring:altar/altar_short_pillar_none",
         "processors": "minecraft:empty",
         "projection": "rigid"
       }
