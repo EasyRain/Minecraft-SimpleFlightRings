@@ -9,6 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
@@ -137,6 +138,26 @@ public class CloudVillageStructure extends Structure {
         Holder<StructureTemplatePool> pool = context.registryAccess()
                 .lookupOrThrow(Registries.TEMPLATE_POOL)
                 .getOrThrow(startPool);
+
+        // ---- 非云维度：直接用目标维度的地表高度（否则 /place structure 会按云层噪声放到 y≈280）----
+        // 我们自己的选区逻辑（云柱顶 / 覆盖率 / 落差）只对云维度有意义；其它维度（超平坦、主世界）
+        // 一律退回 `getBaseHeight`，这样 `/place structure` 与未来的跨维度复用都能落在实际地面上。
+        if (!(context.chunkGenerator() instanceof CloudChunkGenerator)) {
+            int surfaceY = context.chunkGenerator().getBaseHeight(
+                    cx, cz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+            return JigsawPlacement.addPieces(
+                    context,
+                    pool,
+                    Optional.empty(),
+                    this.size,
+                    new BlockPos(cx, surfaceY, cz),
+                    true,
+                    Optional.empty(),
+                    this.maxDistanceFromCenter,
+                    PoolAliasLookup.EMPTY,
+                    DimensionPadding.ZERO,
+                    LiquidSettings.APPLY_WATERLOGGING);
+        }
 
         // ---- 找锚点：从选中区块向外最近的云柱顶（生物群系合格）----
         List<int[]> candidates = findCandidates(context, cx, cz);
