@@ -1,0 +1,14 @@
+{
+  "type": "simpleflightring:cloud_village",
+  "biomes": "#simpleflightring:has_structure/cloud_village",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "simpleflightring:cloud_village/altar/altar",
+  "size": 3,
+  "max_distance_from_center": 24,
+  "search_radius": 32,
+  "min_coverage": 0.5,
+  "max_roughness": 8,
+  "footprint_radius": 16
+}
