@@ -77,7 +77,29 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "simpleflightring:reforge_stone_directed"
+          "name": "simpleflightring:reforge_stone_directed",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "simpleflightring:reforge_mode": "prefix"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "simpleflightring:reforge_stone_directed",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "simpleflightring:reforge_mode": "rarity"
+              }
+            }
+          ]
         }
       ]
     },
