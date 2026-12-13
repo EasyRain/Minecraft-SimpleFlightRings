@@ -1,6 +1,6 @@
 {
   "type": "simpleflightring:cloud_village",
-  "biomes": "#simpleflightring:has_structure/cloud_village",
+  "biomes": "#simpleflightring:has_structure/altar",
   "spawn_overrides": {},
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",

@@ -23,7 +23,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "simpleflightring:reforge_stone"
+          "name": "simpleflightring:reforge_stone",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 10.0
+              }
+            }
+          ]
         }
       ]
     }

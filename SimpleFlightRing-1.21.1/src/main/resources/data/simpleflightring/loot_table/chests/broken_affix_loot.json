@@ -4,7 +4,10 @@
     {
       "rolls": 1,
       "conditions": [
-        { "condition": "minecraft:random_chance", "chance": 0.05 }
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
       ],
       "entries": [
         {
@@ -14,20 +17,42 @@
         }
       ],
       "functions": [
-        { "function": "simpleflightring:roll_affix" },
+        {
+          "function": "simpleflightring:roll_affix"
+        },
         {
           "function": "minecraft:set_damage",
-          "damage": { "type": "minecraft:uniform", "min": 0.0, "max": 0.99 }
+          "damage": {
+            "type": "minecraft:uniform",
+            "min": 0.0,
+            "max": 0.99
+          }
         }
       ]
     },
     {
       "rolls": 1,
       "conditions": [
-        { "condition": "minecraft:random_chance", "chance": 0.10 }
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.1
+        }
       ],
       "entries": [
-        { "type": "minecraft:item", "name": "simpleflightring:reforge_stone" }
+        {
+          "type": "minecraft:item",
+          "name": "simpleflightring:reforge_stone",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1.0,
+                "max": 10.0
+              }
+            }
+          ]
+        }
       ]
     }
   ]
