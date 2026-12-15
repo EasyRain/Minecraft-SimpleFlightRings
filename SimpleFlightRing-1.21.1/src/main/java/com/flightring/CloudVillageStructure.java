@@ -117,7 +117,7 @@ public class CloudVillageStructure extends Structure {
             Codec.intRange(2, 24).optionalFieldOf("max_roughness", MAX_ROUGHNESS)
                     .forGetter(s -> s.maxRoughness),
             // 足迹预检半径：默认 80（与 max_distance_from_center 对齐）
-            Codec.intRange(16, 128).optionalFieldOf("footprint_radius", FOOTPRINT_RADIUS)
+            Codec.intRange(4, 128).optionalFieldOf("footprint_radius", FOOTPRINT_RADIUS)
                     .forGetter(s -> s.footprintRadius),
             // 锚点模式：false(默认) = 向外搜最近云柱（村庄用）；true = 固定在区块中心列（祭坛/塔用）
             Codec.BOOL.optionalFieldOf("anchor_centered", CENTERED)
