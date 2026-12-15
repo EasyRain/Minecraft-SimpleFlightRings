@@ -86,6 +86,21 @@ public class CloudVillageStructure extends Structure {
     /** 最多尝试几个候选锚点。 */
     private static final int MAX_CANDIDATES = 8;
 
+    /**
+     * 锚点模式：{@code false} = 旧行为（从区块中心向外搜最近云柱顶，起点可横向漂移最多 search_radius 格）；
+     * {@code true} = 方案 A（起点**固定在区块中心列**，只用噪声挑高度；该列没云就直接不生成）。
+     * <p>
+     * 为什么要有 centered 模式：`/locate structure` 返回的是
+     * {@code StructurePlacement.getLocatePos(结构起始区块)} = 区块最小角 + {@code locate_offset}（静态常量），
+     * 它与 {@code findGenerationPoint} 里把起点横向挪到哪里**毫无关系**。向外搜的旧办法必然让"指令坐标"
+     * 与"实体位置"差出 search_radius（祭坛/塔 32 格、村庄 48 格）。
+     * 天境的地牢（`BronzeDungeonStructure` / Aether II 的 `SentryRuinsStructure`）也是**只按区块中点列**取 X/Z，
+     * 只在 Y 上做噪声/柱扫描，所以它们的 locate 误差 ≤ 半个区块。
+     * <p>
+     * 村庄不启用该模式：村庄体量大、还会靠拼图向外延伸，几十格的起点偏差不影响"找到村庄"。
+     */
+    private static final boolean CENTERED = false;
+
     public static final com.mojang.serialization.MapCodec<CloudVillageStructure> CODEC =
             RecordCodecBuilder.mapCodec(instance -> instance.group(
             Structure.settingsCodec(instance),
@@ -103,7 +118,10 @@ public class CloudVillageStructure extends Structure {
                     .forGetter(s -> s.maxRoughness),
             // 足迹预检半径：默认 80（与 max_distance_from_center 对齐）
             Codec.intRange(16, 128).optionalFieldOf("footprint_radius", FOOTPRINT_RADIUS)
-                    .forGetter(s -> s.footprintRadius)
+                    .forGetter(s -> s.footprintRadius),
+            // 锚点模式：false(默认) = 向外搜最近云柱（村庄用）；true = 固定在区块中心列（祭坛/塔用）
+            Codec.BOOL.optionalFieldOf("anchor_centered", CENTERED)
+                    .forGetter(s -> s.anchorCentered)
     ).apply(instance, CloudVillageStructure::new));
 
     private final ResourceKey<StructureTemplatePool> startPool;
@@ -113,10 +131,12 @@ public class CloudVillageStructure extends Structure {
     private final double minCoverage;
     private final int maxRoughness;
     private final int footprintRadius;
+    private final boolean anchorCentered;
 
     public CloudVillageStructure(StructureSettings settings, ResourceKey<StructureTemplatePool> startPool,
                                  int size, int maxDistanceFromCenter,
-                                 int searchRadius, double minCoverage, int maxRoughness, int footprintRadius) {
+                                 int searchRadius, double minCoverage, int maxRoughness, int footprintRadius,
+                                 boolean anchorCentered) {
         super(settings);
         this.startPool = startPool;
         this.size = size;
@@ -125,6 +145,7 @@ public class CloudVillageStructure extends Structure {
         this.minCoverage = minCoverage;
         this.maxRoughness = maxRoughness;
         this.footprintRadius = footprintRadius;
+        this.anchorCentered = anchorCentered;
     }
 
     @Override
@@ -155,6 +176,23 @@ public class CloudVillageStructure extends Structure {
                     PoolAliasLookup.EMPTY,
                     DimensionPadding.ZERO,
                     LiquidSettings.APPLY_WATERLOGGING);
+        }
+
+        // ---- 方案 A：锚点固定在区块中心列，只在 Y 上找云柱顶 ----
+        // 这样结构起始区块就是"有云的那一列所在区块"，/locate 的位置与实际建筑重合（误差 ≤ 半个区块）。
+        if (this.anchorCentered) {
+            int top = CloudChunkGenerator.columnTopY(cx, cz);
+            if (top == CloudChunkGenerator.NO_SURFACE || top > MAX_ANCHOR_Y) {
+                return Optional.empty();
+            }
+            if (!candidatePasses(cx, cz)) {
+                return Optional.empty();
+            }
+            return JigsawPlacement.addPieces(
+                    context, pool, Optional.empty(), this.size,
+                    new BlockPos(cx, top + 1, cz),
+                    true, Optional.empty(), this.maxDistanceFromCenter,
+                    PoolAliasLookup.EMPTY, DimensionPadding.ZERO, LiquidSettings.APPLY_WATERLOGGING);
         }
 
         // ---- 找锚点：从选中区块向外最近的云柱顶（生物群系合格）----

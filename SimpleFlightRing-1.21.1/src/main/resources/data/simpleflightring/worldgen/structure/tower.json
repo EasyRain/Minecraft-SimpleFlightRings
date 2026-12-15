@@ -7,8 +7,9 @@
   "start_pool": "simpleflightring:tower/tower",
   "size": 2,
   "max_distance_from_center": 16,
-  "search_radius": 32,
+  "search_radius": 0,
   "min_coverage": 0.5,
   "max_roughness": 8,
-  "footprint_radius": 16
+  "footprint_radius": 16,
+  "anchor_centered": true
 }
