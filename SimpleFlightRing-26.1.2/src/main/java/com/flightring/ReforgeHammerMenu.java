@@ -20,18 +20,20 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
     public static final int BUTTON_REFORGE = 0;
     public static final int SLOT_RING = 0;
     public static final int SLOT_STONE = 1;
-    /** Screen geometry shared with {@link ReforgeHammerScreen} and the GUI texture (176x190 visible panel). */
+    /** Screen geometry shared with {@link ReforgeHammerScreen} and the GUI texture (176x198 visible panel). */
     public static final int IMAGE_WIDTH = 176;
-    public static final int IMAGE_HEIGHT = 190;
+    public static final int IMAGE_HEIGHT = 198;
+    public static final int TITLE_LABEL_Y = 5;
+    public static final int INVENTORY_LABEL_Y = 103;
     public static final int SLOT_X = 79;
-    public static final int SLOT_RING_Y = 20;
-    public static final int SLOT_STONE_Y = 48;
+    public static final int SLOT_RING_Y = 24;
+    public static final int SLOT_STONE_Y = 52;
     public static final int BUTTON_X = 55;
-    public static final int BUTTON_Y = 70;
+    public static final int BUTTON_Y = 74;
     public static final int BUTTON_WIDTH = 66;
     public static final int BUTTON_HEIGHT = 20;
-    private static final int PLAYER_INV_Y = 108;
-    private static final int HOTBAR_Y = 166;
+    private static final int PLAYER_INV_Y = 116;
+    private static final int HOTBAR_Y = 174;
     private static final int PLAYER_SLOT_START = 2;
     private static final int PLAYER_INV_END = 38;
 

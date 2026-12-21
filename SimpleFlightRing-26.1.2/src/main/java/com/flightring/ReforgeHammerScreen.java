@@ -17,6 +17,8 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, ReforgeHammerMenu.IMAGE_WIDTH, ReforgeHammerMenu.IMAGE_HEIGHT);
+        this.titleLabelY = ReforgeHammerMenu.TITLE_LABEL_Y;
+        this.inventoryLabelY = ReforgeHammerMenu.INVENTORY_LABEL_Y;
     }
 
     @Override
