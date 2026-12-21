@@ -13,7 +13,8 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/reforge_hammer.png");
-    private static final int LABEL_COLOR = 4210752;
+    // 26.x's GuiGraphicsExtractor.text honors the alpha channel, so the label colour needs opaque alpha.
+    private static final int LABEL_COLOR = 0xFF404040;
     private Button reforgeButton;
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
