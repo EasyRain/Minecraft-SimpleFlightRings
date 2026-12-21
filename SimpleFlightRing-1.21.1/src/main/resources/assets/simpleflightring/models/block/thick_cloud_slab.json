@@ -1,8 +1,0 @@
-{
-  "parent": "simpleflightring:block/tinted_slab",
-  "textures": {
-    "bottom": "simpleflightring:block/thick_cloud_block",
-    "top": "simpleflightring:block/thick_cloud_block",
-    "side": "simpleflightring:block/thick_cloud_block"
-  }
-}

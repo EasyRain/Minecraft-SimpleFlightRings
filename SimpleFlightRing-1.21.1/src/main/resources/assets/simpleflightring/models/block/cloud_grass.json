@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/tinted_cross",
-  "textures": {
-    "cross": "simpleflightring:block/cloud_grass"
-  },
-  "render_type": "minecraft:cutout"
-}

@@ -440,8 +440,6 @@ public class FlightHandler {
      * True when the player carries a flight ring that still has flight time left, wherever it is:
      * Curios flight ring slot, main inventory or offhand (backpacks are deliberately not scanned here,
      * so client and server always agree - this runs inside collision code on both sides).
-     * <p>
-     * Used by {@link CloudBlock}: a ring lets the player stand on clouds without sinking.
      */
     public static boolean hasUsableRing(Player player) {
         if (CuriosCompat.isLoaded() && isUsableRing(CuriosCompat.findRingInSlot(player))) {

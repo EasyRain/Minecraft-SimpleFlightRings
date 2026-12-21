@@ -21,8 +21,7 @@
     "ClientFireAnimationMixin",
     "ClientFireOverlayMixin",
     "ClientRebirthAnimationMixin",
-    "ElderGuardianCurseMixin",
-    "CloudPortalOverlayMixin"
+    "ElderGuardianCurseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

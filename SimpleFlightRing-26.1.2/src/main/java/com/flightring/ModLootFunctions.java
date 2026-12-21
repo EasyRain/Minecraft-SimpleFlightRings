@@ -7,8 +7,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Loot functions added by this mod. The broken dimension's chest loot uses {@link RollAffixFunction} to put
- * a random affix on the ring it drops.
+ * Loot functions added by this mod. The affix chest loot uses {@link RollAffixFunction} to put a random
+ * affix on the ring it drops.
  * <p>
  * 26.x registers the {@code MapCodec} itself: {@code Registries.LOOT_FUNCTION_TYPE} is a
  * {@code Registry<MapCodec<? extends LootItemFunction>>} and the old {@code LootItemFunctionType} wrapper no

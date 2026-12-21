@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 /**
- * Rolls a random affix onto a ring taken from a broken-dimension chest and randomises its durability.
+ * Rolls a random affix onto a ring taken from a structure chest and randomises its durability.
  * <p>
  * The prefix is uniform over the 13 entries; the rarity uses the <b>chest</b> weights, so it is capped at
  * {@code LEGENDARY} ({@code SACRED} can only be rolled at an anvil). Durability lands anywhere from "almost

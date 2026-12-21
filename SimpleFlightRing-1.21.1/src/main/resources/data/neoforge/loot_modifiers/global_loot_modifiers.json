@@ -10,7 +10,7 @@
     "simpleflightring:raid_ring_woodland_mansion",
     "simpleflightring:infernal_ring_nether_bridge",
     "simpleflightring:ender_ring_end_city_treasure",
-    "simpleflightring:broken_affix_loot",
-    "simpleflightring:directed_stone_broken"
+    "simpleflightring:affix_loot",
+    "simpleflightring:directed_stone_loot"
   ]
 }

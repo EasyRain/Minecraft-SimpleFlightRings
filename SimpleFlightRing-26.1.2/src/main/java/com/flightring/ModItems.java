@@ -3,8 +3,6 @@ package com.flightring;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Unit;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -41,98 +39,16 @@ public class ModItems {
             ITEMS.registerItem("indestructible_core", Item::new, properties -> properties);
 
     /**
-     * Reforge Stone: dropped by the broken dimension's structure chests (10% per chest) and used in an anvil
-     * together with a ring to roll a new affix (see the reforge command and the anvil handler). A plain
-     * stackable material.
+     * Reforge Stone: handed out by the affix loot modifier and used in an anvil together with a ring to roll
+     * a new affix (see the reforge command and the anvil handler). A plain stackable material.
      */
-
-    // ---- 云层之上的方块物品（M1）-----------------------------------------------------
-    public static final DeferredItem<BlockItem> CLOUD_BLOCK_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_block", () -> ModBlocks.CLOUD_BLOCK.get());
-    public static final DeferredItem<BlockItem> CLOUD_LOG_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_log", () -> ModBlocks.CLOUD_LOG.get());
-    public static final DeferredItem<BlockItem> CLOUD_WOOD_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_wood", () -> ModBlocks.CLOUD_WOOD.get());
-    public static final DeferredItem<BlockItem> CLOUD_PLANKS_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_planks", () -> ModBlocks.CLOUD_PLANKS.get());
-    public static final DeferredItem<BlockItem> CLOUD_LEAVES_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_leaves", () -> ModBlocks.CLOUD_LEAVES.get());
-    public static final DeferredItem<BlockItem> CLOUD_GRASS_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_grass", () -> ModBlocks.CLOUD_GRASS.get());
-    public static final DeferredItem<BlockItem> CLOUD_BLOOM_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_bloom", () -> ModBlocks.CLOUD_BLOOM.get());
-    public static final DeferredItem<BlockItem> AURORA_BLOOM_ITEM =
-            ITEMS.registerSimpleBlockItem("aurora_bloom", () -> ModBlocks.AURORA_BLOOM.get());
-    public static final DeferredItem<BlockItem> SUNLIGHT_BLOOM_ITEM =
-            ITEMS.registerSimpleBlockItem("sunlight_bloom", () -> ModBlocks.SUNLIGHT_BLOOM.get());
-    public static final DeferredItem<BlockItem> CLOUD_SAPLING_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_sapling", () -> ModBlocks.CLOUD_SAPLING.get());
-    public static final DeferredItem<BlockItem> CLOUD_HANGING_SIGN_ITEM =
-            ITEMS.registerItem("cloud_hanging_sign",
-                    properties -> new net.minecraft.world.item.SignItem(
-                            ModBlocks.CLOUD_HANGING_SIGN.get(), ModBlocks.CLOUD_WALL_HANGING_SIGN.get(), properties));
-    /**
-     * 云木告示牌物品：必须用 {@link net.minecraft.world.item.SignItem}，
-     * 否则只能放地上（普通 BlockItem 不会转成墙式），而且放置后不会打开编辑框。
-     */
-    public static final DeferredItem<BlockItem> CLOUD_BLOCK_SLAB_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_block_slab", () -> ModBlocks.CLOUD_BLOCK_SLAB.get());
-    public static final DeferredItem<BlockItem> CLOUD_BLOCK_STAIRS_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_block_stairs", () -> ModBlocks.CLOUD_BLOCK_STAIRS.get());
-    public static final DeferredItem<BlockItem> CLOUD_BLOCK_WALL_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_block_wall", () -> ModBlocks.CLOUD_BLOCK_WALL.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BRICKS_SLAB_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_bricks_slab", () -> ModBlocks.THICK_CLOUD_BRICKS_SLAB.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BRICKS_STAIRS_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_bricks_stairs", () -> ModBlocks.THICK_CLOUD_BRICKS_STAIRS.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BRICKS_WALL_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_bricks_wall", () -> ModBlocks.THICK_CLOUD_BRICKS_WALL.get());
-    public static final DeferredItem<BlockItem> CLOUD_SIGN_ITEM =
-            ITEMS.registerItem("cloud_sign",
-                    properties -> new net.minecraft.world.item.SignItem(
-                            ModBlocks.CLOUD_SIGN.get(), ModBlocks.CLOUD_WALL_SIGN.get(), properties));
-    public static final DeferredItem<BlockItem> STRIPPED_CLOUD_LOG_ITEM =
-            ITEMS.registerSimpleBlockItem("stripped_cloud_log", () -> ModBlocks.STRIPPED_CLOUD_LOG.get());
-    public static final DeferredItem<BlockItem> STRIPPED_CLOUD_WOOD_ITEM =
-            ITEMS.registerSimpleBlockItem("stripped_cloud_wood", () -> ModBlocks.STRIPPED_CLOUD_WOOD.get());
-    public static final DeferredItem<BlockItem> CLOUD_STAIRS_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_stairs", () -> ModBlocks.CLOUD_STAIRS.get());
-    public static final DeferredItem<BlockItem> CLOUD_SLAB_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_slab", () -> ModBlocks.CLOUD_SLAB.get());
-    public static final DeferredItem<BlockItem> CLOUD_FENCE_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_fence", () -> ModBlocks.CLOUD_FENCE.get());
-    public static final DeferredItem<BlockItem> CLOUD_FENCE_GATE_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_fence_gate", () -> ModBlocks.CLOUD_FENCE_GATE.get());
-    public static final DeferredItem<BlockItem> CLOUD_DOOR_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_door", () -> ModBlocks.CLOUD_DOOR.get());
-    public static final DeferredItem<BlockItem> CLOUD_TRAPDOOR_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_trapdoor", () -> ModBlocks.CLOUD_TRAPDOOR.get());
-    public static final DeferredItem<BlockItem> CLOUD_BUTTON_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_button", () -> ModBlocks.CLOUD_BUTTON.get());
-    public static final DeferredItem<BlockItem> CLOUD_PRESSURE_PLATE_ITEM =
-            ITEMS.registerSimpleBlockItem("cloud_pressure_plate", () -> ModBlocks.CLOUD_PRESSURE_PLATE.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BLOCK_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_block", () -> ModBlocks.THICK_CLOUD_BLOCK.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BRICKS_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_bricks", () -> ModBlocks.THICK_CLOUD_BRICKS.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_SLAB_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_slab", () -> ModBlocks.THICK_CLOUD_SLAB.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_STAIRS_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_stairs", () -> ModBlocks.THICK_CLOUD_STAIRS.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_BED_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_bed", () -> ModBlocks.THICK_CLOUD_BED.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_CHEST_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_chest", () -> ModBlocks.THICK_CLOUD_CHEST.get());
-    public static final DeferredItem<BlockItem> THICK_CLOUD_WALL_ITEM =
-            ITEMS.registerSimpleBlockItem("thick_cloud_wall", () -> ModBlocks.THICK_CLOUD_WALL.get());
-
     public static final DeferredItem<Item> REFORGE_STONE =
             ITEMS.registerItem("reforge_stone", Item::new, properties -> properties);
 
     /**
      * The directed reforge stone: rerolls only the half named by its {@code reforge_mode} component
-     * (see {@link DirectedReforgeStoneItem}). There is exactly one per world - the broken dimension's chests
-     * hand it out once - and from then on the player copies it with the plain stone.
+     * (see {@link DirectedReforgeStoneItem}). There is exactly one per world - the affix loot modifier hands
+     * it out once - and from then on the player copies it with the plain stone.
      */
     public static final DeferredItem<Item> REFORGE_STONE_DIRECTED =
             ITEMS.registerItem("reforge_stone_directed", DirectedReforgeStoneItem::new, properties -> properties);
@@ -321,10 +237,4 @@ public class ModItems {
 
     private ModItems() {
     }
-
-    /** 液态星光桶：能搬运/倒出液态星光，和原版桶一样一次性使用后退回空桶。 */
-    public static final DeferredItem<BucketItem> LIQUID_STARLIGHT_BUCKET = ITEMS.registerItem(
-            "liquid_starlight_bucket",
-            properties -> new BucketItem(ModFluids.LIQUID_STARLIGHT.get(),
-                    properties.stacksTo(1).craftRemainder(net.minecraft.world.item.Items.BUCKET)));
 }

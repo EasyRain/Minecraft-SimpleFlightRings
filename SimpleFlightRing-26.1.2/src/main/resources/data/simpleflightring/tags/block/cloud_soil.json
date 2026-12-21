@@ -1,7 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "simpleflightring:thick_cloud_block",
-    "#minecraft:supports_vegetation"
-  ]
-}

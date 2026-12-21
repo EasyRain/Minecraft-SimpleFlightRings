@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "simpleflightring:thick_cloud_block",
-    "#minecraft:dirt",
-    "minecraft:farmland"
-  ]
-}

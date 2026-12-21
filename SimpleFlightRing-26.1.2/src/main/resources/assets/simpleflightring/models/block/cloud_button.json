@@ -1,6 +1,0 @@
-{
-  "parent": "simpleflightring:block/tinted/button",
-  "textures": {
-    "texture": "simpleflightring:block/cloud_planks"
-  }
-}

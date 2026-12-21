@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * The random affix of a flight ring taken from a broken-dimension structure chest: one
+ * The random affix of a flight ring taken from a structure chest: one
  * <b>prefix</b> (what it does) and one <b>rarity</b> (how strongly it does it).
  * <p>
  * The numbers deliberately live in the tables below and <b>not</b> on the stack: the data

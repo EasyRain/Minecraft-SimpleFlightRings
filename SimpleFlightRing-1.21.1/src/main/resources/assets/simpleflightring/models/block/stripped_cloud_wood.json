@@ -1,7 +1,0 @@
-{
-  "parent": "simpleflightring:block/tinted/cube_column",
-  "textures": {
-    "end": "simpleflightring:block/stripped_cloud_log",
-    "side": "simpleflightring:block/stripped_cloud_log"
-  }
-}

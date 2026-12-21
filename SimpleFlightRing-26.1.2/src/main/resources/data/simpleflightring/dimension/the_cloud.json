@@ -1,9 +1,0 @@
-{
-  "type": "simpleflightring:the_cloud",
-  "generator": {
-    "type": "simpleflightring:cloud",
-    "biome_source": {
-      "type": "simpleflightring:cloud"
-    }
-  }
-}

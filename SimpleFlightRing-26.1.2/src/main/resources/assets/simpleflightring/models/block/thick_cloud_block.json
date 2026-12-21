@@ -1,6 +1,0 @@
-{
-  "parent": "simpleflightring:block/tinted_cube_all",
-  "textures": {
-    "all": "simpleflightring:block/thick_cloud_block"
-  }
-}

@@ -50,13 +50,8 @@ public final class CuriosCompat {
                  * stack when this returns true - so without the override a ring could only be put
                  * into the slot through the Curios menu, never by right-clicking it.
                  * <p>
-                 * Unconditional on purpose. Curios equips on {@code RightClickItem}, and the one click
-                 * that must <b>not</b> equip is the portal action - which is handled where it belongs:
-                 * {@link BrokenPortalConversion#onRightClickBlock} consumes that click on both sides, so
-                 * the client never falls through to the air use, never sends the packet, and Curios never
-                 * sees the event. Every other block click (and air) still equips, as it always did.
-                 * Deciding it there also avoids needing to know which block was clicked: the event Curios
-                 * listens to does not carry that.
+                 * Unconditional on purpose: right-clicking with a ring equips it, just like any other
+                 * curio, whether the player aims at air or at a block.
                  */
                 @Override
                 public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
@@ -98,7 +93,7 @@ public final class CuriosCompat {
                     if (relicBonuses != null) {
                         modifiers.putAll(relicBonuses.attributeModifiers(ApothicAttributesCompat.dodgeTarget()));
                     }
-                    // Random affix (broken-dimension loot): only the plain attribute prefixes give
+                    // Random affix (loot / reforged rings): only the plain attribute prefixes give
                     // anything here, the event-driven ones are handled by their own hooks.
                     RingAffix affix = stack.get(ModDataComponents.RING_AFFIX.get());
                     if (affix != null) {

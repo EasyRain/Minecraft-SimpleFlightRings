@@ -1,7 +1,0 @@
-{
-  "parent": "simpleflightring:block/tinted_wall_side",
-  "textures": {
-    "wall": "simpleflightring:block/cloud_block"
-  },
-  "render_type": "minecraft:translucent"
-}

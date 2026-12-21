@@ -41,7 +41,7 @@ public class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.FLOAT));
 
     /**
-     * The random affix of a ring found in the broken dimension: {@code {prefix, rarity}} only -
+     * The random affix of a ring found in loot or reforged at an anvil: {@code {prefix, rarity}} only -
      * the numbers are derived from {@link RingAffix}'s tables, so rebalancing them also rebalances
      * rings players already own, and an upgrade only has to copy this component.
      */
