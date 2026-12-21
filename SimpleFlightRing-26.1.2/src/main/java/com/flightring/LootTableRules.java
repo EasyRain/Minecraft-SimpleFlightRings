@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -29,8 +29,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
  * (the same path convention Apotheosis uses, including modded tables whose JSON type is not
  * {@code minecraft:chest}) or it is declared with the chest loot context type.
  *
- * <p>A chest is "valuable" when its loot table can produce a diamond or a diamond block. The check walks
- * the live loot table (including nested tables), so it works for modded chests without a hard-coded list.
+ * <p>A chest is "valuable" when its loot table can produce one of the valuable vanilla items: gold ingots /
+ * gold blocks / golden apples, diamonds / diamond blocks, netherite (ingot, scrap, block) or equipment made
+ * of gold, diamond or netherite. The check walks the live loot table (including nested tables), so it works
+ * for modded chests without a hard-coded list of tables.
  */
 public final class LootTableRules {
 
@@ -40,10 +42,23 @@ public final class LootTableRules {
     private static final Field ITEM = findField(LootItem.class, "item");
     private static final Field CONTENTS = findField(NestedLootTable.class, "contents");
 
+    /** Material items and other immediately valuable gold / diamond / netherite items. */
+    private static final Set<String> VALUABLE_ITEMS = Set.of(
+            "gold_ingot", "gold_block", "golden_apple", "enchanted_golden_apple",
+            "diamond", "diamond_block",
+            "netherite_ingot", "netherite_scrap", "netherite_block", "netherite_upgrade_smithing_template");
+
+    /** Equipment tiers made of the three materials; suffixes cover both 1.21.1 and 26.x gear. */
+    private static final List<String> EQUIPMENT_PREFIXES = List.of("golden", "diamond", "netherite");
+    private static final List<String> EQUIPMENT_SUFFIXES = List.of(
+            "_sword", "_pickaxe", "_axe", "_shovel", "_hoe",
+            "_helmet", "_chestplate", "_leggings", "_boots",
+            "_horse_armor", "_spear", "_nautilus_armor");
+
     private LootTableRules() {
     }
 
-    /** True for requirement {@code false}: any chest. True for {@code true}: a chest that may drop a diamond. */
+    /** True for requirement {@code false}: any chest. True for {@code true}: a chest with valuable gold/diamond/netherite loot. */
     public static boolean matches(LootContext context, boolean requireDiamond) {
         Identifier id = context.getQueriedLootTableId();
         if (id == null) {
@@ -107,7 +122,7 @@ public final class LootTableRules {
                 return false;
             }
             Item item = holder.value();
-            return item == Items.DIAMOND || item == Items.DIAMOND_BLOCK;
+            return isValuableItem(item);
         }
         if (entry instanceof CompositeEntryBase) {
             List<LootPoolEntryContainer> children = (List<LootPoolEntryContainer>) read(CHILDREN, entry);
@@ -133,6 +148,28 @@ public final class LootTableRules {
                 return nested != null && canDropDiamond(nested, context, visited);
             }
             return contents.right().map(nested -> canDropDiamond(nested, context, visited)).orElse(false);
+        }
+        return false;
+    }
+
+    private static boolean isValuableItem(Item item) {
+        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+        if (!"minecraft".equals(id.getNamespace())) {
+            return false;
+        }
+        String path = id.getPath();
+        if (VALUABLE_ITEMS.contains(path)) {
+            return true;
+        }
+        for (String prefix : EQUIPMENT_PREFIXES) {
+            if (!path.startsWith(prefix + "_")) {
+                continue;
+            }
+            for (String suffix : EQUIPMENT_SUFFIXES) {
+                if (path.endsWith(suffix)) {
+                    return true;
+                }
+            }
         }
         return false;
     }

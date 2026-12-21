@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * {@code simpleflightring:chest_loot}: matches any chest loot table, or with {@code require_diamond: true}
- * only chests whose loot table can produce a diamond or diamond block (see {@link LootTableRules}).
+ * only valuable chests (gold / diamond / netherite materials and their equipment, see {@link LootTableRules}).
  */
 public final class ChestLootCondition implements LootItemCondition {
 
