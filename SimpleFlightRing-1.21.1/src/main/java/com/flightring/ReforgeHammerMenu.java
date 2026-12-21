@@ -20,6 +20,18 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
     public static final int BUTTON_REFORGE = 0;
     public static final int SLOT_RING = 0;
     public static final int SLOT_STONE = 1;
+    /** Screen geometry shared with {@link ReforgeHammerScreen} and the GUI texture (176x190 visible panel). */
+    public static final int IMAGE_WIDTH = 176;
+    public static final int IMAGE_HEIGHT = 190;
+    public static final int SLOT_X = 79;
+    public static final int SLOT_RING_Y = 20;
+    public static final int SLOT_STONE_Y = 48;
+    public static final int BUTTON_X = 55;
+    public static final int BUTTON_Y = 70;
+    public static final int BUTTON_WIDTH = 66;
+    public static final int BUTTON_HEIGHT = 20;
+    private static final int PLAYER_INV_Y = 108;
+    private static final int HOTBAR_Y = 166;
     private static final int PLAYER_SLOT_START = 2;
     private static final int PLAYER_INV_END = 38;
 
@@ -29,7 +41,7 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
         super(ModMenus.REFORGE_HAMMER.get(), containerId);
         this.container = new SimpleContainer(2);
 
-        this.addSlot(new Slot(this.container, SLOT_RING, 79, 20) {
+        this.addSlot(new Slot(this.container, SLOT_RING, SLOT_X, SLOT_RING_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof FlightRingItem;
@@ -45,7 +57,7 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
                 return 1;
             }
         });
-        this.addSlot(new Slot(this.container, SLOT_STONE, 79, 50) {
+        this.addSlot(new Slot(this.container, SLOT_STONE, SLOT_X, SLOT_STONE_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return RingAnvilHandler.isReforgeStone(stack);
@@ -54,11 +66,11 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(inventory, col, 8 + col * 18, HOTBAR_Y));
         }
     }
 

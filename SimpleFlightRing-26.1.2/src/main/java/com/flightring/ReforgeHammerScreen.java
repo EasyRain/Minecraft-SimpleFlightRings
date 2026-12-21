@@ -16,7 +16,7 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     private Button reforgeButton;
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, ReforgeHammerMenu.IMAGE_WIDTH, ReforgeHammerMenu.IMAGE_HEIGHT);
     }
 
     @Override
@@ -25,7 +25,8 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
         this.reforgeButton = this.addRenderableWidget(Button.builder(
                         Component.translatable("gui.simpleflightring.reforge_hammer.button"),
                         button -> this.sendReforge())
-                .bounds(this.leftPos + 102, this.topPos + 22, 66, 20)
+                .bounds(this.leftPos + ReforgeHammerMenu.BUTTON_X, this.topPos + ReforgeHammerMenu.BUTTON_Y,
+                        ReforgeHammerMenu.BUTTON_WIDTH, ReforgeHammerMenu.BUTTON_HEIGHT)
                 .build());
         this.updateButton();
     }
