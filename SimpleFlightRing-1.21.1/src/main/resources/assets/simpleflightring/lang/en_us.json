@@ -246,5 +246,11 @@
   "simpleflightring.configuration.showFlightTimer.tooltip": "Show the flight time countdown on the HUD.",
   "simpleflightring.configuration.hideWhileChatOpen.tooltip": "Hide the countdown while the chat screen is open.",
   "simpleflightring.configuration.hudXPercent.tooltip": "Horizontal HUD position, as a percentage of the screen width (0-100). Applies to both the countdown and the energy bar.",
-  "simpleflightring.configuration.hudYPercent.tooltip": "Vertical HUD position, as a percentage of the screen height (0-100). Applies to both the countdown and the energy bar."
+  "simpleflightring.configuration.hudYPercent.tooltip": "Vertical HUD position, as a percentage of the screen height (0-100). Applies to both the countdown and the energy bar.",
+  "item.simpleflightring.reforge_hammer": "Reforge Hammer",
+  "container.simpleflightring.reforge_hammer": "Reforge Hammer",
+  "gui.simpleflightring.reforge_hammer.button": "Reforge",
+  "gui.simpleflightring.reforge_hammer.ring": "Ring",
+  "gui.simpleflightring.reforge_hammer.stone": "Reforge Stone",
+  "simpleflightring.reforge_hammer.not_enough_levels": "Reforging needs %s experience levels"
 }

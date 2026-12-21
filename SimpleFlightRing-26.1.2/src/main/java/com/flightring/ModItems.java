@@ -54,6 +54,13 @@ public class ModItems {
             ITEMS.registerItem("reforge_stone_directed", DirectedReforgeStoneItem::new, properties -> properties);
 
     /**
+     * Reforge Hammer: reusable tool. Right-click opens the mod's own two-slot reforge screen (ring above,
+     * reforge stone below); the button consumes one stone and charges the same 10 levels as the anvil.
+     */
+    public static final DeferredItem<ReforgeHammerItem> REFORGE_HAMMER =
+            ITEMS.registerItem("reforge_hammer", ReforgeHammerItem::new, properties -> properties.stacksTo(1));
+
+    /**
      * Stable Flight Ring: iron ring + 8 amethyst shards, with Flight Stability I built
      * in. 2400 durability (40 minutes of flight); destroyed once fully drained.
      */

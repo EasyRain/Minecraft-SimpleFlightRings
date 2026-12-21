@@ -246,5 +246,11 @@
   "simpleflightring.configuration.showFlightTimer.tooltip": "在 HUD 上显示飞行时间倒计时。",
   "simpleflightring.configuration.hideWhileChatOpen.tooltip": "打开聊天框时把倒计时藏起来。",
   "simpleflightring.configuration.hudXPercent.tooltip": "HUD 水平位置，取屏幕宽度的百分比（0~100）；倒计时与能量条共用。",
-  "simpleflightring.configuration.hudYPercent.tooltip": "HUD 垂直位置，取屏幕高度的百分比（0~100）；倒计时与能量条共用。"
+  "simpleflightring.configuration.hudYPercent.tooltip": "HUD 垂直位置，取屏幕高度的百分比（0~100）；倒计时与能量条共用。",
+  "item.simpleflightring.reforge_hammer": "重铸锤",
+  "container.simpleflightring.reforge_hammer": "重铸锤",
+  "gui.simpleflightring.reforge_hammer.button": "重铸",
+  "gui.simpleflightring.reforge_hammer.ring": "戒指",
+  "gui.simpleflightring.reforge_hammer.stone": "重铸石",
+  "simpleflightring.reforge_hammer.not_enough_levels": "重铸需要 %s 级经验"
 }

@@ -1,0 +1,157 @@
+package com.flightring;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Two reforge slots and one server-validated button. Never previews the roll: the affix is rolled only when
+ * the button is pressed. Closing the menu returns both slots to the player (or drops them if the inventory is
+ * full). The anvil path stays untouched; both call {@link RingAnvilHandler#rollAffix}.
+ */
+public class ReforgeHammerMenu extends AbstractContainerMenu {
+
+    public static final int BUTTON_REFORGE = 0;
+    public static final int SLOT_RING = 0;
+    public static final int SLOT_STONE = 1;
+    private static final int PLAYER_SLOT_START = 2;
+    private static final int PLAYER_INV_END = 38;
+
+    private final Container container;
+
+    public ReforgeHammerMenu(int containerId, Inventory inventory) {
+        super(ModMenus.REFORGE_HAMMER.get(), containerId);
+        this.container = new SimpleContainer(2);
+
+        this.addSlot(new Slot(this.container, SLOT_RING, 79, 20) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.getItem() instanceof FlightRingItem;
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+
+            @Override
+            public int getMaxStackSize(ItemStack stack) {
+                return 1;
+            }
+        });
+        this.addSlot(new Slot(this.container, SLOT_STONE, 79, 50) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return RingAnvilHandler.isReforgeStone(stack);
+            }
+        });
+
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                this.addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            this.addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+        }
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        ItemStack moved = ItemStack.EMPTY;
+        Slot slot = this.getSlot(index);
+        if (slot == null || !slot.hasItem()) {
+            return moved;
+        }
+        ItemStack stack = slot.getItem();
+        moved = stack.copy();
+        if (index < PLAYER_SLOT_START) {
+            if (!this.moveItemStackTo(stack, PLAYER_SLOT_START, PLAYER_INV_END, true)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (stack.getItem() instanceof FlightRingItem) {
+            if (!this.moveItemStackTo(stack, SLOT_RING, SLOT_RING + 1, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (RingAnvilHandler.isReforgeStone(stack)) {
+            if (!this.moveItemStackTo(stack, SLOT_STONE, SLOT_STONE + 1, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        if (stack.getCount() == moved.getCount()) {
+            return ItemStack.EMPTY;
+        }
+        slot.onTake(player, stack);
+        return moved;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int buttonId) {
+        if (buttonId != BUTTON_REFORGE || !(player instanceof ServerPlayer)) {
+            return false;
+        }
+        ItemStack ringStack = this.getSlot(SLOT_RING).getItem();
+        if (!(ringStack.getItem() instanceof FlightRingItem)) {
+            return false;
+        }
+        ItemStack stoneStack = this.getSlot(SLOT_STONE).getItem();
+        if (!RingAnvilHandler.isReforgeStone(stoneStack)) {
+            return false;
+        }
+        if (!player.hasInfiniteMaterials() && player.experienceLevel < RingAnvilHandler.REFORGE_LEVEL_COST) {
+            player.sendOverlayMessage(Component.translatable("simpleflightring.reforge_hammer.not_enough_levels",
+                    RingAnvilHandler.REFORGE_LEVEL_COST));
+            return false;
+        }
+
+        ReforgeMode mode = ReforgeMode.of(stoneStack);
+        RingAffix oldAffix = ringStack.get(ModDataComponents.RING_AFFIX.get());
+        RingAffix newAffix = RingAnvilHandler.rollAffix(player, mode, oldAffix);
+        ringStack.set(ModDataComponents.RING_AFFIX.get(), newAffix);
+
+        stoneStack.shrink(1);
+        this.getSlot(SLOT_RING).setChanged();
+        this.getSlot(SLOT_STONE).setChanged();
+        if (!player.hasInfiniteMaterials()) {
+            player.giveExperienceLevels(-RingAnvilHandler.REFORGE_LEVEL_COST);
+        }
+        this.broadcastChanges();
+        player.sendSystemMessage(Component.translatable("simpleflightring.command.reforge.done",
+                newAffix.displayName()));
+        return true;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return true;
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (!player.level().isClientSide()) {
+            for (int i = 0; i < this.container.getContainerSize(); i++) {
+                ItemStack stack = this.container.getItem(i);
+                if (!stack.isEmpty()) {
+                    this.container.setItem(i, ItemStack.EMPTY);
+                    if (!player.getInventory().add(stack)) {
+                        player.drop(stack, false);
+                    }
+                }
+            }
+        }
+    }
+}

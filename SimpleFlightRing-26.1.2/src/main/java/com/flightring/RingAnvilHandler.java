@@ -130,18 +130,26 @@ public final class RingAnvilHandler {
         // then the mode simply falls back to rolling both.
         RingAffix kept = pending == null ? null : pending.kept();
         ReforgeMode mode = pending == null ? ReforgeMode.BOTH : pending.mode();
-        RingAffix affix;
-        if (kept != null && mode == ReforgeMode.PREFIX) {
-            affix = RingAffix.roll(player.getRandom(), null, kept.rarity());
-        } else if (kept != null && mode == ReforgeMode.RARITY) {
-            affix = RingAffix.roll(player.getRandom(), kept.prefix(), null);
-        } else {
-            affix = RingAffix.roll(player.getRandom(), null, null);
-        }
+        RingAffix affix = rollAffix(player, mode, kept);
         stack.set(ModDataComponents.RING_AFFIX.get(), affix);
         player.sendSystemMessage(
                 net.minecraft.network.chat.Component.translatable(
                         "simpleflightring.command.reforge.done", affix.displayName()));
         return true;
+    }
+
+    /**
+     * Rolls the new affix for a reforge. A plain stone (BOTH) rerolls prefix and rarity; a directed stone keeps
+     * the half it is not about when the ring already has an affix, and falls back to rolling both on a plain ring.
+     * Shared by the anvil's pending-ring settle and the reforge hammer's button.
+     */
+    public static RingAffix rollAffix(Player player, ReforgeMode mode, RingAffix kept) {
+        if (kept != null && mode == ReforgeMode.PREFIX) {
+            return RingAffix.roll(player.getRandom(), null, kept.rarity());
+        }
+        if (kept != null && mode == ReforgeMode.RARITY) {
+            return RingAffix.roll(player.getRandom(), kept.prefix(), null);
+        }
+        return RingAffix.roll(player.getRandom(), null, null);
     }
 }

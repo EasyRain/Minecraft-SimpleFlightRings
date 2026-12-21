@@ -73,6 +73,13 @@ public class ModItems {
             ITEMS.registerItem("reforge_stone_directed", DirectedReforgeStoneItem::new, new Item.Properties());
 
     /**
+     * Reforge Hammer: reusable tool. Right-click opens the mod's own two-slot reforge screen (ring above,
+     * reforge stone below); the button consumes one stone and charges the same 10 levels as the anvil.
+     */
+    public static final DeferredItem<ReforgeHammerItem> REFORGE_HAMMER =
+            ITEMS.registerItem("reforge_hammer", properties -> new ReforgeHammerItem(properties.stacksTo(1)));
+
+    /**
      * AllTheModium integration chain. Like that mod's own gear these three rings are
      * indestructible: the INDESTRUCTIBLE component is their DEFAULT component, so every
      * instance - smithed, taken from the creative tab or spawned with {@code /give} -

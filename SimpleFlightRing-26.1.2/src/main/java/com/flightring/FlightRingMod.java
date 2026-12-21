@@ -8,6 +8,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -30,6 +31,7 @@ public class FlightRingMod {
         ModAttributes.ATTRIBUTES.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);
         ModRecipeSerializers.SERIALIZERS.register(modEventBus);
+        ModMenus.MENUS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         // Our dodge attribute has to be part of the player's attribute supplier to be applied.
         modEventBus.addListener(EntityAttributeModificationEvent.class, ModAttributes::onEntityAttributeModification);
@@ -45,6 +47,7 @@ public class FlightRingMod {
             modEventBus.addListener(RegisterKeyMappingsEvent.class, ModKeyMappings::onRegisterKeyMappings);
             // The mod's own soul fire particle (see ModParticles).
             modEventBus.addListener(RegisterParticleProvidersEvent.class, ClientParticles::onRegisterParticleProviders);
+            modEventBus.addListener(RegisterMenuScreensEvent.class, ClientScreens::onRegisterMenuScreens);
         }
 
         // Network payloads (server -> client flight time sync).
