@@ -26,6 +26,7 @@ public class FlightRingMod {
         ModItems.ITEMS.register(modEventBus);
         ModDataComponents.COMPONENTS.register(modEventBus);
         ModLootFunctions.LOOT_FUNCTIONS.register(modEventBus);
+        ModLootConditions.LOOT_CONDITIONS.register(modEventBus);
         ModMobEffects.EFFECTS.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);

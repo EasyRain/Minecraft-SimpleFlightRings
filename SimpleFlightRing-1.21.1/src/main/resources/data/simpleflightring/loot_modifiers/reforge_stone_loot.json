@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "simpleflightring:chest_loot"
+    }
+  ],
+  "table": "simpleflightring:chests/reforge_stone_loot"
+}

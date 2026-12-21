@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "simpleflightring:chest_loot",
+      "require_diamond": true
+    }
+  ],
+  "table": "simpleflightring:chests/ring_loot"
+}
