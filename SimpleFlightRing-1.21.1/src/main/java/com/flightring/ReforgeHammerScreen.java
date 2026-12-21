@@ -12,7 +12,6 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/reforge_hammer.png");
-    private static final int LABEL_COLOR = 4210752;
     private Button reforgeButton;
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
@@ -58,11 +57,25 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.renderLabels(graphics, mouseX, mouseY);
-        Component ringLabel = Component.translatable("gui.simpleflightring.reforge_hammer.ring");
-        Component stoneLabel = Component.translatable("gui.simpleflightring.reforge_hammer.stone");
-        graphics.drawString(this.font, ringLabel, 74 - this.font.width(ringLabel), 24, LABEL_COLOR, false);
-        graphics.drawString(this.font, stoneLabel, 74 - this.font.width(stoneLabel), 54, LABEL_COLOR, false);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
+            if (this.hoveredSlot == this.menu.getSlot(ReforgeHammerMenu.SLOT_RING)) {
+                graphics.renderTooltip(this.font,
+                        Component.translatable("gui.simpleflightring.reforge_hammer.ring"), mouseX, mouseY);
+                return;
+            }
+            if (this.hoveredSlot == this.menu.getSlot(ReforgeHammerMenu.SLOT_STONE)) {
+                graphics.renderTooltip(this.font,
+                        Component.translatable("gui.simpleflightring.reforge_hammer.stone"), mouseX, mouseY);
+                return;
+            }
+        }
+        super.renderTooltip(graphics, mouseX, mouseY);
     }
 }

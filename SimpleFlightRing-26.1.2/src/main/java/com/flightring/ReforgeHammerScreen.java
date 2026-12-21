@@ -13,8 +13,6 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/reforge_hammer.png");
-    // 26.x's GuiGraphicsExtractor.text honors the alpha channel, so the label colour needs opaque alpha.
-    private static final int LABEL_COLOR = 0xFF404040;
     private Button reforgeButton;
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
@@ -60,11 +58,19 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
-        Component ringLabel = Component.translatable("gui.simpleflightring.reforge_hammer.ring");
-        Component stoneLabel = Component.translatable("gui.simpleflightring.reforge_hammer.stone");
-        graphics.text(this.font, ringLabel, 74 - this.font.width(ringLabel), 24, LABEL_COLOR, false);
-        graphics.text(this.font, stoneLabel, 74 - this.font.width(stoneLabel), 54, LABEL_COLOR, false);
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (this.menu.getCarried().isEmpty() && this.hoveredSlot != null && !this.hoveredSlot.hasItem()) {
+            if (this.hoveredSlot == this.menu.getSlot(ReforgeHammerMenu.SLOT_RING)) {
+                graphics.setTooltipForNextFrame(this.font,
+                        Component.translatable("gui.simpleflightring.reforge_hammer.ring"), mouseX, mouseY);
+                return;
+            }
+            if (this.hoveredSlot == this.menu.getSlot(ReforgeHammerMenu.SLOT_STONE)) {
+                graphics.setTooltipForNextFrame(this.font,
+                        Component.translatable("gui.simpleflightring.reforge_hammer.stone"), mouseX, mouseY);
+                return;
+            }
+        }
+        super.extractTooltip(graphics, mouseX, mouseY);
     }
 }
