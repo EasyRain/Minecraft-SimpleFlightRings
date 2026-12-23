@@ -30,6 +30,10 @@
   - **乘云 Updraft**：垂直飞行速度 `+20 / 40 / 80 / 120 / 200%`（神圣可达 +200%）；只放大上升与下降的
     垂直输入，不影响水平速度，也不受效率附魔影响（效率现在只作用于水平冲刺飞行）。
 - 创造/旁观模式下 HUD 剩余时间不再倒计时（也不再消耗戒指耐久）；修复续航加成未显示在戒指 Tooltip 的问题。
+- 兼容性：服务端不再每 tick 改写 `abilities.flyingSpeed`，其他 mod 修改飞行速度不会被覆盖；
+  乘云也不再 Redirect 公共的 `Abilities.getFlyingSpeed` 调用，改为在 `aiStep` 中给自己的垂直分量，
+  可与其他 mod 的水平/垂直速度修改同时存在（仅当另一个 mod 完全覆写 `LocalPlayer.aiStep` 或
+  `Player.getFlyingSpeed` 时才仍可能冲突）。
 
 ## 1.4.0
 

@@ -201,14 +201,8 @@ public class FlightHandler {
             state.enduranceCredit = 0.0;
         }
 
-        // Efficiency only speeds horizontal sprint-flight and is applied client-side (along with
-        // Cloudstride/Updraft) from the synced values. Keep the vanilla ability speed at its base
-        // so it never leaks into vertical flight.
-        float baseSpeed = 0.05F;
-        if (Math.abs(player.getAbilities().getFlyingSpeed() - baseSpeed) > 1.0E-4F) {
-            player.getAbilities().setFlyingSpeed(baseSpeed);
-            player.onUpdateAbilities();
-        }
+        // Efficiency, Cloudstride and Updraft are applied client-side from the synced values.
+        // Deliberately do not write abilities.flyingSpeed here: other mods may legitimately set it.
     }
 
     private static int efficiencyLevel(ServerPlayer player, ItemStack ring) {
