@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * Updraft (乘云): adds to the ring's base vertical flight intake only, both ascending (space) and
- * descending (shift). The Efficiency factor in the abilities speed is preserved, never multiplied;
+ * Updraft (乘云): multiplies only the vertical flight input acceleration, both ascending (space)
+ * and descending (shift). Efficiency is horizontal-only and is never part of this path;
  * horizontal flight speed and the ring's abilities are left alone.
  */
 @Mixin(LocalPlayer.class)
@@ -25,6 +25,6 @@ public abstract class LocalPlayerMixin {
     private float simpleflightring$updraftVerticalSpeed(Abilities abilities) {
         float bonus = ClientFlightTime.getUpdraftBonus();
         float speed = abilities.getFlyingSpeed();
-        return bonus > 0.0F && speed > 0.0F ? speed * (1.0F + bonus * 0.05F / speed) : speed;
+        return bonus > 0.0F ? speed * (1.0F + bonus) : speed;
     }
 }

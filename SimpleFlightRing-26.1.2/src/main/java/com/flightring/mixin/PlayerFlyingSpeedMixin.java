@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Cloudstride (云行): adds its bonus to the ring's base horizontal flight speed only; the
- * Efficiency factor already baked into the abilities speed is kept as-is and never multiplied by
- * Cloudstride. Vertical flight input is untouched here.
+ * Horizontal flight speed only: Cloudstride (all flight) is added on top of the ring's base
+ * speed, and Efficiency (server-synced, sprint-flight only) is added to that same base as well.
+ * Neither is multiplied by the other, and vertical flight input is untouched here.
  */
 @Mixin(Player.class)
 public abstract class PlayerFlyingSpeedMixin {
@@ -22,11 +22,9 @@ public abstract class PlayerFlyingSpeedMixin {
             return;
         }
         float bonus = ClientFlightTime.getCloudstrideBonus();
-        float abilitySpeed = self.getAbilities().getFlyingSpeed();
-        if (bonus > 0.0F && abilitySpeed > 0.0F) {
-            // abilities speed = 0.05 * efficiencyFactor, so this adds bonus * 0.05 on top of the
-            // base before the sprint double applies (affix boosts the ring, not the enchantment).
-            float factor = 1.0F + bonus * 0.05F / abilitySpeed;
+        float efficiency = self.isSprinting() ? ClientFlightTime.getEfficiencyBonus() : 0.0F;
+        float factor = 1.0F + bonus + efficiency;
+        if (factor != 1.0F) {
             cir.setReturnValue(cir.getReturnValueF() * factor);
         }
     }

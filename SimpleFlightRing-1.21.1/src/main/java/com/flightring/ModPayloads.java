@@ -15,7 +15,7 @@ public final class ModPayloads {
     }
 
     public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(FlightRingMod.MODID).versioned("2");
+        PayloadRegistrar registrar = event.registrar(FlightRingMod.MODID).versioned("3");
         registrar.playToClient(FlightTimePayload.TYPE, FlightTimePayload.STREAM_CODEC, ModPayloads::handleFlightTime);
         registrar.playToClient(RingEnergyPayload.TYPE, RingEnergyPayload.STREAM_CODEC, ModPayloads::handleRingEnergy);
         registrar.playToClient(DesertHostilesPayload.TYPE, DesertHostilesPayload.STREAM_CODEC,
@@ -26,9 +26,11 @@ public final class ModPayloads {
 
     private static void handleFlightTime(FlightTimePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            ClientFlightTime.update(payload.totalSeconds(), payload.cloudstridePercent(), payload.updraftPercent());
-            FlightRingMod.LOGGER.debug("[FlightRing] received total flight time: {} s, flight affixes: {}% / {}%",
-                    payload.totalSeconds(), payload.cloudstridePercent(), payload.updraftPercent());
+            ClientFlightTime.update(payload.totalSeconds(), payload.cloudstridePercent(),
+                    payload.updraftPercent(), payload.efficiencyPercent());
+            FlightRingMod.LOGGER.debug("[FlightRing] received total flight time: {} s, flight bonuses: {}% / {}% / {}%",
+                    payload.totalSeconds(), payload.cloudstridePercent(), payload.updraftPercent(),
+                    payload.efficiencyPercent());
         });
     }
 

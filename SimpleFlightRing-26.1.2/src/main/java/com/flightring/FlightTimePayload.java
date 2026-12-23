@@ -8,10 +8,11 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Server -> client payload carrying the server-authoritative total remaining
- * flight time (in seconds) and the active ring's flight affix percentages (cloudstride
- * horizontal, updraft vertical), including rings stored inside backpacks.
+ * flight time (in seconds) and the active ring's flight modifiers (cloudstride horizontal,
+ * updraft vertical, efficiency horizontal), including rings stored inside backpacks.
  */
-public record FlightTimePayload(int totalSeconds, int cloudstridePercent, int updraftPercent)
+public record FlightTimePayload(int totalSeconds, int cloudstridePercent, int updraftPercent,
+                                int efficiencyPercent)
         implements CustomPacketPayload {
 
     public static final Type<FlightTimePayload> TYPE = new Type<>(Identifier.parse("simpleflightring:flight_time"));
@@ -23,6 +24,8 @@ public record FlightTimePayload(int totalSeconds, int cloudstridePercent, int up
             FlightTimePayload::cloudstridePercent,
             ByteBufCodecs.VAR_INT,
             FlightTimePayload::updraftPercent,
+            ByteBufCodecs.VAR_INT,
+            FlightTimePayload::efficiencyPercent,
             FlightTimePayload::new
     );
 

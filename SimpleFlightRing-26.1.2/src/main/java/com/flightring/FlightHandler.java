@@ -119,6 +119,7 @@ public class FlightHandler {
         ItemStack ring = findRing(player, state);
         int cloudstridePercent = (int) Math.round(affixValue(ring, RingAffix.Prefix.CLOUDSTRIDE) * 100.0D);
         int updraftPercent = (int) Math.round(affixValue(ring, RingAffix.Prefix.UPDRAFT) * 100.0D);
+        int efficiencyPercent = ring.isEmpty() ? 0 : 10 * efficiencyLevel(player, ring);
 
         // Push the server-authoritative total flight time and active flight-affix bonuses to the
         // client every 0.5 s. This is required for the HUD countdown and the client-side speed
@@ -149,7 +150,8 @@ public class FlightHandler {
                 state.displayTickCounter = 0;
             }
             PacketDistributor.sendToPlayer(player,
-                    new FlightTimePayload(state.displaySeconds, cloudstridePercent, updraftPercent));
+                    new FlightTimePayload(state.displaySeconds, cloudstridePercent, updraftPercent,
+                            efficiencyPercent));
         }
 
         // Creative/spectator players already have vanilla flight; the ring is left untouched.
@@ -199,16 +201,12 @@ public class FlightHandler {
             state.enduranceCredit = 0.0;
         }
 
-        // Efficiency enchantment: each level adds 10% sprint-flight speed.
-        float targetSpeed = 0.05F;
-        if (!ring.isEmpty() && player.getAbilities().flying && player.isSprinting()) {
-            int efficiency = efficiencyLevel(player, ring);
-            if (efficiency > 0) {
-                targetSpeed = 0.05F * (1.0F + 0.1F * efficiency);
-            }
-        }
-        if (Math.abs(player.getAbilities().getFlyingSpeed() - targetSpeed) > 1.0E-4F) {
-            player.getAbilities().setFlyingSpeed(targetSpeed);
+        // Efficiency only speeds horizontal sprint-flight and is applied client-side (along with
+        // Cloudstride/Updraft) from the synced values. Keep the vanilla ability speed at its base
+        // so it never leaks into vertical flight.
+        float baseSpeed = 0.05F;
+        if (Math.abs(player.getAbilities().getFlyingSpeed() - baseSpeed) > 1.0E-4F) {
+            player.getAbilities().setFlyingSpeed(baseSpeed);
             player.onUpdateAbilities();
         }
     }
