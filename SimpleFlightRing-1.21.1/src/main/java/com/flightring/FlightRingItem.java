@@ -337,8 +337,9 @@ public class FlightRingItem extends Item {
             int unbreaking = context.registries() == null ? 0 : EnchantmentHelper.getItemEnchantmentLevel(
                     context.registries().holderOrThrow(Enchantments.UNBREAKING), stack);
             int remainingPoints = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
-            // Unbreaking: each level makes every durability point last one extra second.
-            int remainingSeconds = remainingPoints * (1 + unbreaking);
+            // Enduring stretches only the ring's base second; Unbreaking adds its flat extra seconds after.
+            int remainingSeconds = (int) Math.round(remainingPoints
+                    * RingAffix.flightSecondsPerPoint(stack, unbreaking));
             if (remainingSeconds >= 60_000) {
                 int hours = remainingSeconds / 3600;
                 int minutes = (remainingSeconds % 3600) / 60;

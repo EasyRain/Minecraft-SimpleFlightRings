@@ -11,6 +11,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The random affix of a flight ring taken from a structure chest: one
@@ -39,6 +40,20 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                     ByteBufCodecs.VAR_INT.map(i -> Rarity.values()[i], Rarity::ordinal),
                     RingAffix::rarity,
                     RingAffix::new);
+
+    /**
+     * Seconds one remaining durability point lasts. Enduring only stretches the ring's own base
+     * second (1 / (1 - reduction)); Unbreaking's flat +(N) seconds are added afterwards and are
+     * never multiplied by the affix. Keep in sync with the drain in FlightHandler, the HUD and
+     * the ring tooltip.
+     */
+    public static double flightSecondsPerPoint(ItemStack stack, int unbreakingLevel) {
+        RingAffix affix = stack.get(ModDataComponents.RING_AFFIX.get());
+        double reduction = affix != null && affix.prefix() == Prefix.ENDURING
+                ? affix.prefix().value(affix.rarity())
+                : 0.0D;
+        return 1.0D / (1.0D - reduction) + Math.max(0, unbreakingLevel);
+    }
 
     /** How a prefix's value is meant to be read. */
     public enum Kind {
@@ -103,8 +118,8 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         CLOUDSTRIDE("cloudstride", Kind.PERCENT, 0.05, 0.10, 0.20, 0.30, 0.45),
         /** 续航: reduces continuous flight durability consumption. */
         ENDURING("enduring", Kind.PERCENT, 0.08, 0.16, 0.32, 0.48, 0.72),
-        /** 乘云: vertical flight input speed (both climbing and descending). */
-        UPDRAFT("updraft", Kind.PERCENT, 0.05, 0.10, 0.20, 0.30, 0.45);
+        /** 乘云: vertical flight input speed (both climbing and descending); sacred reaches +200%. */
+        UPDRAFT("updraft", Kind.PERCENT, 0.20, 0.40, 0.80, 1.20, 2.00);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 

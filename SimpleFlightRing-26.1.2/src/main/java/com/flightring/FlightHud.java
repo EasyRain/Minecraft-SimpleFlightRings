@@ -232,7 +232,7 @@ public class FlightHud {
             int remainingPoints = stack.getMaxDamage() - stack.getDamageValue();
             int unbreaking = stack.getEnchantments()
                     .getLevel(player.registryAccess().holderOrThrow(Enchantments.UNBREAKING));
-            return remainingPoints * (1 + unbreaking);
+            return (int) Math.round(remainingPoints * RingAffix.flightSecondsPerPoint(stack, unbreaking));
         }
         return 0;
     }

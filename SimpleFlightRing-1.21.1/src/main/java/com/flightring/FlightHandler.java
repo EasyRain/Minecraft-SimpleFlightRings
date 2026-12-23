@@ -126,15 +126,17 @@ public class FlightHandler {
         if (state.ticksSinceSync >= 10) {
             state.ticksSinceSync = 0;
             int theoretical = totalFlightSeconds(player);
-            boolean flying = player.getAbilities().flying;
+            // Creative/spectator flight never consumes the ring, so the HUD countdown must not move there.
+            boolean counting = player.getAbilities().flying
+                    && !player.isCreative() && !player.isSpectator();
             // Keep the pushed value smooth (decreasing 1 second per second of actual
             // flight) instead of jumping in durability-drain steps. Re-sync with the
             // theoretical value when not flying or when the ring set/enchantments
             // changed significantly (e.g. a ring was removed or upgraded mid-flight).
-            if (!flying || Math.abs(state.displaySeconds - theoretical) > 30) {
+            if (!counting || Math.abs(state.displaySeconds - theoretical) > 30) {
                 state.displaySeconds = theoretical;
             }
-            if (flying) {
+            if (counting) {
                 state.displayTickCounter += 10;
                 if (state.displayTickCounter >= 20) {
                     state.displayTickCounter -= 20;
@@ -152,7 +154,6 @@ public class FlightHandler {
         // Creative/spectator players already have vanilla flight; the ring is left untouched.
         if (player.isCreative() || player.isSpectator()) {
             // Keep this state so the 10-tick payload (flight-affix speed bonuses and HUD) still syncs.
-            state.ticksFlying = 0;
             state.enduranceCredit = 0.0;
             return;
         }
@@ -165,42 +166,35 @@ public class FlightHandler {
             }
 
             if (player.getAbilities().flying) {
-                state.ticksFlying++;
-                // 20 ticks = 1 second; Unbreaking N extends each point to (N + 1) seconds.
-                int interval = 20 * (1 + unbreakingLevel(player, ring));
-                if (state.ticksFlying >= interval) {
-                    state.ticksFlying = 0;
-                    if (ring.has(ModDataComponents.INDESTRUCTIBLE.get())) {
-                        // Indestructible ring (forged with the Indestructible Core):
-                        // never consumes durability.
-                        state.enduranceCredit = 0.0;
-                    } else {
-                        // Deterministic drain: bypass the vanilla probabilistic Unbreaking roll.
-                        // Enduring discounts each interval and carries the fractional credit to the
-                        // next one, so 8% is a real 8% longer flight, not a rounded-away no-op.
-                        double reduction = affixValue(ring, RingAffix.Prefix.ENDURING);
-                        state.enduranceCredit += 1.0 - reduction;
-                        int points = (int) Math.floor(state.enduranceCredit + 1.0E-9);
-                        if (points > 0) {
-                            state.enduranceCredit -= points;
-                            damageRing(player, ring, state.activeBackpackRing, points);
-                            if (ring.isEmpty() || ring.getDamageValue() >= ring.getMaxDamage()) {
-                                // Ring fully consumed (special rings are destroyed outright):
-                                // stop flight right away.
-                                revokeFlight(player, state);
-                            }
+                if (ring.has(ModDataComponents.INDESTRUCTIBLE.get())) {
+                    // Indestructible ring (forged with the Indestructible Core):
+                    // never consumes durability.
+                    state.enduranceCredit = 0.0;
+                } else {
+                    // Deterministic, fractional drain: one point takes [base second stretched by
+                    // Enduring] + [Unbreaking's flat extra seconds]. Unbreaking is added after the
+                    // affix and is never multiplied by it.
+                    double secondsPerPoint = RingAffix.flightSecondsPerPoint(ring,
+                            unbreakingLevel(player, ring));
+                    state.enduranceCredit += 1.0D / (20.0D * secondsPerPoint);
+                    int points = (int) Math.floor(state.enduranceCredit + 1.0E-9);
+                    if (points > 0) {
+                        state.enduranceCredit -= points;
+                        damageRing(player, ring, state.activeBackpackRing, points);
+                        if (ring.isEmpty() || ring.getDamageValue() >= ring.getMaxDamage()) {
+                            // Ring fully consumed (special rings are destroyed outright):
+                            // stop flight right away.
+                            revokeFlight(player, state);
                         }
                     }
                 }
             } else {
-                state.ticksFlying = 0;
                 state.enduranceCredit = 0.0;
             }
         } else {
             if (state.grantedByUs) {
                 revokeFlight(player, state);
             }
-            state.ticksFlying = 0;
             state.enduranceCredit = 0.0;
         }
 
@@ -395,10 +389,8 @@ public class FlightHandler {
     private static int usableSeconds(ServerPlayer player, ItemStack stack) {
         if (stack.getItem() instanceof FlightRingItem && stack.getDamageValue() < stack.getMaxDamage()) {
             int remainingPoints = stack.getMaxDamage() - stack.getDamageValue();
-            // Unbreaking N makes each durability point last (N + 1) seconds; Enduring stretches
-            // every point by 1 / (1 - reduction), matching the fractional drain in tick().
-            return (int) Math.round(remainingPoints * (1 + unbreakingLevel(player, stack))
-                    / (1.0D - affixValue(stack, RingAffix.Prefix.ENDURING)));
+            return (int) Math.round(remainingPoints
+                    * RingAffix.flightSecondsPerPoint(stack, unbreakingLevel(player, stack)));
         }
         return 0;
     }
@@ -407,7 +399,6 @@ public class FlightHandler {
         player.getAbilities().mayfly = false;
         player.getAbilities().flying = false;
         state.grantedByUs = false;
-        state.ticksFlying = 0;
         state.enduranceCredit = 0.0;
         player.onUpdateAbilities();
     }
@@ -493,7 +484,6 @@ public class FlightHandler {
     }
 
     private static class PlayerState {
-        int ticksFlying;
         /** Fractional progress toward the next continuous-flight durability point (Enduring). */
         double enduranceCredit;
         int ticksSinceSync;
