@@ -12,13 +12,17 @@ import net.minecraft.Util;
 public final class ClientFlightTime {
 
     private static volatile int seconds;
+    private static volatile int cloudstridePercent;
+    private static volatile int updraftPercent;
     private static volatile long lastUpdateMillis;
 
     private ClientFlightTime() {
     }
 
-    public static void update(int totalSeconds) {
+    public static void update(int totalSeconds, int cloudstridePercent, int updraftPercent) {
         seconds = totalSeconds;
+        ClientFlightTime.cloudstridePercent = cloudstridePercent;
+        ClientFlightTime.updraftPercent = updraftPercent;
         lastUpdateMillis = Util.getMillis();
     }
 
@@ -29,5 +33,15 @@ public final class ClientFlightTime {
 
     public static int getSeconds() {
         return seconds;
+    }
+
+    /** Server-synced horizontal flight speed bonus from the active Cloudstride ring (0 if no ring). */
+    public static float getCloudstrideBonus() {
+        return isFresh() ? Math.max(0, cloudstridePercent) / 100.0F : 0.0F;
+    }
+
+    /** Server-synced vertical flight input bonus from the active Updraft ring (0 if no ring). */
+    public static float getUpdraftBonus() {
+        return isFresh() ? Math.max(0, updraftPercent) / 100.0F : 0.0F;
     }
 }

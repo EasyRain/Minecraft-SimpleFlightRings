@@ -98,7 +98,13 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** 破甲: shreds a share of the target's CURRENT armour per full-charge hit. */
         SUNDERING("sundering", Kind.PERCENT, 0.02, 0.04, 0.08, 0.12, 0.18),
         /** 脆弱: deals damage proportional to the target's CURRENT health per full-charge hit. */
-        BRITTLE("brittle", Kind.PERCENT, 0.02, 0.04, 0.08, 0.12, 0.18);
+        BRITTLE("brittle", Kind.PERCENT, 0.02, 0.04, 0.08, 0.12, 0.18),
+        /** 云行: horizontal flight speed. Applied client-side on top of flight/enchantment speed. */
+        CLOUDSTRIDE("cloudstride", Kind.PERCENT, 0.05, 0.10, 0.20, 0.30, 0.45),
+        /** 续航: reduces continuous flight durability consumption. */
+        ENDURING("enduring", Kind.PERCENT, 0.08, 0.16, 0.32, 0.48, 0.72),
+        /** 乘云: vertical flight input speed (both climbing and descending). */
+        UPDRAFT("updraft", Kind.PERCENT, 0.05, 0.10, 0.20, 0.30, 0.45);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
