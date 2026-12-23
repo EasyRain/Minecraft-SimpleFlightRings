@@ -13,12 +13,20 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/reforge_hammer.png");
+    private static final long POPUP_DURATION_MS = 1950L;
+    private static final long POPUP_FADE_START_MS = 1350L;
+    private static final long POPUP_IN_MS = 150L;
+    private static final int POPUP_TEXT_HEIGHT = 9;
     private Button reforgeButton;
+    private int lastResultVersion;
+    private RingAffix popupAffix;
+    private long popupStartMillis;
 
     public ReforgeHammerScreen(ReforgeHammerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, ReforgeHammerMenu.IMAGE_WIDTH, ReforgeHammerMenu.IMAGE_HEIGHT);
         this.titleLabelY = ReforgeHammerMenu.TITLE_LABEL_Y;
         this.inventoryLabelY = ReforgeHammerMenu.INVENTORY_LABEL_Y;
+        this.lastResultVersion = this.menu.getResultVersion();
     }
 
     @Override
@@ -37,6 +45,7 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     protected void containerTick() {
         super.containerTick();
         this.updateButton();
+        this.updateResultPopup();
     }
 
     private void updateButton() {
@@ -53,11 +62,108 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
         }
     }
 
+    /** A new server-rolled result starts the in-GUI popup; no chat message is sent for the hammer. */
+    private void updateResultPopup() {
+        int version = this.menu.getResultVersion();
+        if (version != this.lastResultVersion) {
+            this.lastResultVersion = version;
+            RingAffix affix = this.menu.getResultAffix();
+            if (affix != null) {
+                this.popupAffix = affix;
+                this.popupStartMillis = System.currentTimeMillis();
+            }
+        }
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        this.extractResultPopup(graphics);
+    }
+
+    /**
+     * Terraria-style reforge popup: the newly rolled affix pops, bounces and shakes over the button, then
+     * fades. The whole plaque scales together, so it also shrinks to fit long English affix names.
+     */
+    private void extractResultPopup(GuiGraphicsExtractor graphics) {
+        if (this.popupAffix == null) {
+            return;
+        }
+        long elapsed = System.currentTimeMillis() - this.popupStartMillis;
+        if (elapsed < 0L) {
+            return;
+        }
+        if (elapsed >= POPUP_DURATION_MS) {
+            this.popupAffix = null;
+            return;
+        }
+        float t = (float) elapsed;
+        float popScale;
+        if (t < POPUP_IN_MS) {
+            float p = t / (float) POPUP_IN_MS;
+            float s = 1.70158F;
+            float c3 = s + 1.0F;
+            popScale = 1.0F + c3 * (p - 1.0F) * (p - 1.0F) * (p - 1.0F)
+                    + s * (p - 1.0F) * (p - 1.0F);
+        } else if (t < 430.0F) {
+            float p = (t - POPUP_IN_MS) / (430.0F - POPUP_IN_MS);
+            popScale = 1.0F + 0.10F * (float) (Math.sin(p * Math.PI * 2.0) * (1.0F - p));
+        } else {
+            popScale = 1.0F + 0.018F * (float) Math.sin((t - 430.0F) / 125.0F);
+        }
+        // Keep the plaque over the button instead of leaving the button label peeking out underneath.
+        float rise = 0.8F * (1.0F - (float) Math.exp(-t / 110.0F));
+        float bob = t > 240.0F
+                ? 0.5F * (float) Math.sin((t - 240.0F) / 165.0F) * (float) Math.exp(-(t - 240.0F) / 900.0F)
+                : 0.0F;
+        float shake = t < 320.0F
+                ? (float) Math.sin(t * 0.085F) * 2.2F * (float) Math.exp(-t / 110.0F)
+                : 0.0F;
+        float alpha = 1.0F;
+        if (t > POPUP_FADE_START_MS) {
+            float p = Math.max(0.0F, Math.min(1.0F,
+                    (t - POPUP_FADE_START_MS) / (float) (POPUP_DURATION_MS - POPUP_FADE_START_MS)));
+            alpha = 1.0F - p * p * (3.0F - 2.0F * p);
+        }
+
+        String label = Component.translatable("gui.simpleflightring.reforge_hammer.result_prefix").getString();
+        String affixText = this.popupAffix.prefix().displayName().getString()
+                + " " + this.popupAffix.rarity().displayName().getString();
+        int labelWidth = this.font.width(label);
+        int affixWidth = this.font.width(affixText);
+        int fullWidth = labelWidth + affixWidth;
+        float fitScale = Math.min(1.0F, 146.0F / Math.max(1, fullWidth));
+        float scale = popScale * fitScale;
+        int rarityRgb = this.popupAffix.rarity().color() & 0xFFFFFF;
+        int alphaByte = Math.max(0, Math.min(255, Math.round(alpha * 255.0F)));
+        int borderColor = (Math.round(alpha * 245.0F) << 24) | rarityRgb;
+        int backgroundColor = (Math.round(alpha * 232.0F) << 24) | 0x160F22;
+        int labelColor = (alphaByte << 24) | 0xFFE39A;
+        int affixColor = (alphaByte << 24) | rarityRgb;
+
+        float centerX = this.leftPos + ReforgeHammerMenu.IMAGE_WIDTH / 2.0F;
+        float centerY = this.topPos + ReforgeHammerMenu.BUTTON_Y + ReforgeHammerMenu.BUTTON_HEIGHT / 2.0F
+                - rise + bob;
+        int halfWidth = (fullWidth + 12) / 2;
+        int halfHeight = POPUP_TEXT_HEIGHT / 2 + 5;
+        int textX = -(fullWidth / 2);
+        int textY = -(POPUP_TEXT_HEIGHT / 2);
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX + shake, centerY);
+        graphics.pose().scale(scale, scale);
+        graphics.fill(-halfWidth - 1, -halfHeight - 1, halfWidth + 1, halfHeight + 1, borderColor);
+        graphics.fill(-halfWidth, -halfHeight, halfWidth, halfHeight, backgroundColor);
+        graphics.text(this.font, label, textX, textY, labelColor, true);
+        graphics.text(this.font, affixText, textX + labelWidth, textY, affixColor, true);
+        graphics.pose().popMatrix();
     }
 
     @Override

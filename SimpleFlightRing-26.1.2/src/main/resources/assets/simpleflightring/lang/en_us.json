@@ -252,5 +252,6 @@
   "gui.simpleflightring.reforge_hammer.button": "Reforge",
   "gui.simpleflightring.reforge_hammer.ring": "Ring",
   "gui.simpleflightring.reforge_hammer.stone": "Reforge Stone",
+  "gui.simpleflightring.reforge_hammer.result_prefix": "Reforged into: ",
   "simpleflightring.reforge_hammer.not_enough_levels": "Reforging needs %s experience levels"
 }

@@ -252,5 +252,6 @@
   "gui.simpleflightring.reforge_hammer.button": "重铸",
   "gui.simpleflightring.reforge_hammer.ring": "戒指",
   "gui.simpleflightring.reforge_hammer.stone": "重铸石",
+  "gui.simpleflightring.reforge_hammer.result_prefix": "已重铸为：",
   "simpleflightring.reforge_hammer.not_enough_levels": "重铸需要 %s 级经验"
 }

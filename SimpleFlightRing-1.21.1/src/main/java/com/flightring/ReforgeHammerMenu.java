@@ -2,11 +2,14 @@ package com.flightring;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -36,12 +39,44 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
     private static final int HOTBAR_Y = 174;
     private static final int PLAYER_SLOT_START = 2;
     private static final int PLAYER_INV_END = 38;
+    /** Menu data slots: a result version counter and the packed (prefix, rarity) that was rolled. */
+    public static final int DATA_RESULT_VERSION = 0;
+    public static final int DATA_RESULT_AFFIX = 1;
+    public static final int NO_RESULT = -1;
 
     private final Container container;
+    private int resultVersion;
+    private int resultAffix = NO_RESULT;
+    private final ContainerData resultData = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case DATA_RESULT_VERSION -> resultVersion;
+                case DATA_RESULT_AFFIX -> resultAffix;
+                default -> 0;
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+            switch (index) {
+                case DATA_RESULT_VERSION -> resultVersion = value;
+                case DATA_RESULT_AFFIX -> resultAffix = value;
+                default -> {
+                }
+            }
+        }
+
+        @Override
+        public int getCount() {
+            return 2;
+        }
+    };
 
     public ReforgeHammerMenu(int containerId, Inventory inventory) {
         super(ModMenus.REFORGE_HAMMER.get(), containerId);
         this.container = new SimpleContainer(2);
+        this.addDataSlots(this.resultData);
 
         this.addSlot(new Slot(this.container, SLOT_RING, SLOT_X, SLOT_RING_Y) {
             @Override
@@ -142,10 +177,31 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
         if (!player.hasInfiniteMaterials()) {
             player.giveExperienceLevels(-RingAnvilHandler.REFORGE_LEVEL_COST);
         }
+        // Play the anvil strike only for a successful reforge, never for a disabled/failed click.
+        // (Level sound with null "except": Player.playSound would exclude the acting player themselves.)
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_USE,
+                SoundSource.BLOCKS, 1.0F, 0.9F + player.getRandom().nextFloat() * 0.1F);
+        // The result is shown as an in-GUI popup instead of a chat message; the data slots sync it to the screen.
+        this.resultAffix = newAffix.prefix().ordinal() * RingAffix.Rarity.values().length
+                + newAffix.rarity().ordinal();
+        this.resultVersion++;
         this.broadcastChanges();
-        player.displayClientMessage(Component.translatable("simpleflightring.command.reforge.done",
-                newAffix.displayName()), false);
         return true;
+    }
+
+    /** Monotonic per-menu counter: the client screen starts a popup whenever this changes. */
+    public int getResultVersion() {
+        return this.resultVersion;
+    }
+
+    /** Last affix rolled in this menu, or {@code null} before the first successful reforge. */
+    public RingAffix getResultAffix() {
+        int code = this.resultAffix;
+        int rarities = RingAffix.Rarity.values().length;
+        if (code < 0 || code >= RingAffix.Prefix.values().length * rarities) {
+            return null;
+        }
+        return new RingAffix(RingAffix.Prefix.values()[code / rarities], RingAffix.Rarity.values()[code % rarities]);
     }
 
     @Override
