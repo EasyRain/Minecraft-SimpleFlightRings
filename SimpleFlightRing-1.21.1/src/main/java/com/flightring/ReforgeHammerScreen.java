@@ -143,8 +143,13 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
         float scale = popScale * fitScale;
         int rarityRgb = this.popupAffix.rarity().color() & 0xFFFFFF;
         int alphaByte = Math.max(0, Math.min(255, Math.round(alpha * 255.0F)));
-        int borderColor = (Math.round(alpha * 245.0F) << 24) | rarityRgb;
-        int backgroundColor = (Math.round(alpha * 232.0F) << 24) | 0x160F22;
+        // Font.adjustColor (1.21.1) forces any text whose top six colour bits are zero to opaque.
+        // Skip the final invisible sliver instead of letting the text flash back for one frame.
+        if (alphaByte < 4) {
+            return;
+        }
+        int borderColor = (alphaByte << 24) | rarityRgb;
+        int backgroundColor = (alphaByte << 24) | 0x160F22;
         int labelColor = (alphaByte << 24) | 0xFFE39A;
         int affixColor = (alphaByte << 24) | rarityRgb;
 
@@ -156,8 +161,12 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
         int textX = -(fullWidth / 2);
         int textY = -(POPUP_TEXT_HEIGHT / 2);
 
+        // Flush everything drawn so far (notably the earlier button label) before the raised popup layer.
+        graphics.flush();
         graphics.pose().pushPose();
-        graphics.pose().translate(centerX + shake, centerY, 0.0F);
+        // Draw above the button label and its depth: a later fill at the same z leaves earlier text
+        // pixels untouched in 1.21.1 (tooltips use z=400, so 300 stays below real tooltips).
+        graphics.pose().translate(centerX + shake, centerY, 300.0F);
         graphics.pose().scale(scale, scale, 1.0F);
         graphics.fill(-halfWidth - 1, -halfHeight - 1, halfWidth + 1, halfHeight + 1, borderColor);
         graphics.fill(-halfWidth, -halfHeight, halfWidth, halfHeight, backgroundColor);
