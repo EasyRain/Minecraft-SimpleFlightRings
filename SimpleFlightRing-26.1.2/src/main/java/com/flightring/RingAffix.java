@@ -55,6 +55,26 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         return 1.0D / (1.0D - reduction) + Math.max(0, unbreakingLevel);
     }
 
+    /**
+     * Roman numeral for effect levels in tooltips, e.g. 1 -> I, 3 -> III. Used by the Withering /
+     * Venomous / Frostbound Slowness lines. Unusual levels fall back to plain digits.
+     */
+    public static String romanLevel(int level) {
+        return switch (level) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            case 6 -> "VI";
+            case 7 -> "VII";
+            case 8 -> "VIII";
+            case 9 -> "IX";
+            case 10 -> "X";
+            default -> Integer.toString(level);
+        };
+    }
+
     /** How a prefix's value is meant to be read. */
     public enum Kind {
         /** Flat amount (luck, dodge, ...). */
@@ -184,14 +204,15 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
             double value = value(rarity);
             String formatted;
             if (kind == Kind.EFFECT) {
-                formatted = Long.toString((long) value + 1);
+                // Effect affixes show their amplifier as a Roman level: 0 -> I, 1 -> II, 2 -> III.
+                formatted = RingAffix.romanLevel((int) value + 1);
             } else if (kind == Kind.PERCENT || kind == Kind.PERCENT_TOTAL) {
                 formatted = Math.round(value * 100.0) + "%";
             } else {
                 formatted = value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
             }
             if (this == FROSTBOUND) {
-                return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted,
+                return Component.translatable("ring_prefix.simpleflightring." + key + ".unit",
                         FrostboundHandler.slownessLevelLabel(rarity));
             }
             return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted);

@@ -29,9 +29,6 @@ public final class FrostboundHandler {
     /** Slowness amplifier by rarity: I / I / II / II / III (amplifiers 0 / 0 / 1 / 1 / 2). */
     private static final int[] SLOW_AMPLIFIERS = {0, 0, 1, 1, 2};
 
-    /** Roman labels for the supported Slowness levels, matching vanilla's effect name. */
-    private static final String[] SLOW_LEVEL_LABELS = {"I", "II", "III", "IV", "V"};
-
     private FrostboundHandler() {
     }
 
@@ -52,7 +49,7 @@ public final class FrostboundHandler {
 
     /** Slowness level label ("I" .. "III") shown in the ring tooltip. */
     public static String slownessLevelLabel(RingAffix.Rarity rarity) {
-        return SLOW_LEVEL_LABELS[slownessAmplifier(rarity)];
+        return RingAffix.romanLevel(slownessAmplifier(rarity) + 1);
     }
 
     /**
