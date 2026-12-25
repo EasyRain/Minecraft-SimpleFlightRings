@@ -9,6 +9,7 @@
     "EntityGlowMixin",
     "EvokerFangsDamageMixin",
     "FrostboundMixin",
+    "IgnitingMixin",
     "IllagerAvoidMixin",
     "InfernalRingLavaMixin",
     "ItemStackRarityMixin",

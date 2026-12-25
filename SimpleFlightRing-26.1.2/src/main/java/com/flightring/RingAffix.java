@@ -95,7 +95,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 17 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 18 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -148,7 +148,14 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
          * five rarities, including freeze-immune targets. Uses {@link Kind#SPECIAL} because the
          * number is a duration in seconds, not an effect level.
          */
-        FROSTBOUND("frostbound", Kind.SPECIAL, 8, 12, 18, 26, 36);
+        FROSTBOUND("frostbound", Kind.SPECIAL, 8, 12, 18, 26, 36),
+        /**
+         * 燃烧: a full-charge hit sets the target on fire for this many seconds (same vanilla fire
+         * as Fire Aspect). While the window lasts, {@code IgnitingHandler} re-ignites the target
+         * whenever something puts it out, so it keeps burning for the whole duration. Uses
+         * {@link Kind#SPECIAL} because the number is a duration in seconds, not an effect level.
+         */
+        IGNITING("igniting", Kind.SPECIAL, 2, 3, 5, 7, 10);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 

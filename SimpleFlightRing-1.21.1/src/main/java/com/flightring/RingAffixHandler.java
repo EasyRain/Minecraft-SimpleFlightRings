@@ -92,6 +92,13 @@ public final class RingAffixHandler {
             }
             return;
         }
+        if (prefix == RingAffix.Prefix.IGNITING) {
+            // 燃烧: vanilla Fire Aspect ignite + a deadline that IgnitingHandler tops the fire up to.
+            if (isFullCharge(attacker)) {
+                IgnitingHandler.applyIgniting(event.getEntity(), (int) value);
+            }
+            return;
+        }
         if (prefix != RingAffix.Prefix.WITHERING && prefix != RingAffix.Prefix.VENOMOUS) {
             if (prefix == RingAffix.Prefix.SUNDERING || prefix == RingAffix.Prefix.BRITTLE) {
                 shred(event, attacker, prefix, value);

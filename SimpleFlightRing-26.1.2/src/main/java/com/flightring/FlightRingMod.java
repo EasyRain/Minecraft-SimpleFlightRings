@@ -68,6 +68,8 @@ public class FlightRingMod {
         NeoForge.EVENT_BUS.addListener(RingUpgradeHandler::onCrafted);
         // Event-driven affix prefixes, batch 1: 精准 / 凋零 / 荼毒 / 荆棘.
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onIncomingDamage);
+        // 燃烧: after each living tick, re-ignite a target whose burning window is still open.
+        NeoForge.EVENT_BUS.addListener(IgnitingHandler::onEntityTick);
         // Settle a reforged ring that is sitting on the player's cursor (normal click in the anvil).
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onPlayerTick);
         // 破甲: restore the shredded armour when the debuff really goes away (expiry or manual removal).
