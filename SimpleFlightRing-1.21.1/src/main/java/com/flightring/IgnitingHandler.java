@@ -5,7 +5,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
  * 燃烧 (Igniting): a full-charge hit sets the target on fire exactly the way Fire Aspect does
- * ({@link LivingEntity#igniteForSeconds(float)}), for 2 / 3 / 5 / 7 / 10 seconds by rarity.
+ * ({@link LivingEntity#igniteForSeconds(float)}), for 3 / 5 / 8 / 11 / 15 seconds by rarity.
  * <p>
  * Unlike a one-off ignite, the affix also keeps a per-entity deadline and, after each living
  * entity tick, tops the remaining fire ticks back up to the time left in that deadline. So if

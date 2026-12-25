@@ -155,9 +155,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
          * whenever something puts it out, so it keeps burning for the whole duration. Uses
          * {@link Kind#SPECIAL} because the number is a duration in seconds, not an effect level.
          */
-        IGNITING("igniting", Kind.SPECIAL, 2, 3, 5, 7, 10);
+        IGNITING("igniting", Kind.SPECIAL, 3, 5, 8, 11, 15);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
+
+        /** Withering / Venomous effect duration in seconds by rarity: 3 / 5 / 6 / 8 / 10. */
+        private static final int[] WITHERING_VENOMOUS_SECONDS = {3, 5, 6, 8, 10};
 
         private final String key;
         private final Kind kind;
@@ -185,6 +188,21 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** The value of this prefix at the given rarity. */
         public double value(Rarity rarity) {
             return values[rarity.ordinal()];
+        }
+
+        /**
+         * Duration in seconds of a timed effect: Withering / Venomous use the shared
+         * {@code WITHERING_VENOMOUS_SECONDS} table (also used when applying their potion effect),
+         * Sundering uses {@code SunderedEffect.DURATION}, Frostbound / Igniting store seconds
+         * directly in their value table. 0 for untimed prefixes.
+         */
+        public int durationSeconds(Rarity rarity) {
+            return switch (this) {
+                case WITHERING, VENOMOUS -> WITHERING_VENOMOUS_SECONDS[rarity.ordinal()];
+                case FROSTBOUND, IGNITING -> (int) value(rarity);
+                case SUNDERING -> SunderedEffect.DURATION / 20;
+                default -> 0;
+            };
         }
 
         /** Looks a prefix up by its serialized key, or {@code null} if there is none. */
@@ -220,7 +238,15 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
             }
             if (this == FROSTBOUND) {
                 return Component.translatable("ring_prefix.simpleflightring." + key + ".unit",
-                        FrostboundHandler.slownessLevelLabel(rarity));
+                        FrostboundHandler.slownessLevelLabel(rarity), durationSeconds(rarity));
+            }
+            if (kind == Kind.EFFECT) {
+                return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted,
+                        durationSeconds(rarity));
+            }
+            if (this == SUNDERING) {
+                return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted,
+                        durationSeconds(rarity));
             }
             return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted);
         }

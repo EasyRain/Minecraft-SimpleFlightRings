@@ -26,9 +26,6 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  */
 public final class RingAffixHandler {
 
-    /** Effect duration in ticks by rarity: 3s / 5s / 6s / 8s / 10s. */
-    private static final int[] EFFECT_TICKS = {60, 100, 120, 160, 200};
-
     /**
      * Re-entrancy guard for the damage we deal ourselves (荆棘 reflects damage from inside this handler, which
      * can land on another ring wearer and come straight back). Apotheosis guards its own damage handler exactly
@@ -114,7 +111,7 @@ public final class RingAffixHandler {
                 ? MobEffects.WITHER
                 : MobEffects.POISON;
         event.getEntity().addEffect(new MobEffectInstance(
-                effect, EFFECT_TICKS[affix.rarity().ordinal()], (int) value));
+                effect, prefix.durationSeconds(affix.rarity()) * 20, (int) value));
     }
 
     /**
