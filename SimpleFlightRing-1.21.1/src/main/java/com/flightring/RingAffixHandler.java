@@ -85,9 +85,10 @@ public final class RingAffixHandler {
             return;
         }
         if (prefix == RingAffix.Prefix.FROSTBOUND) {
-            // 霜冻: remember a deadline; the mixin keeps vanilla's powder-snow state alive until then.
+            // 霜冻: remember a deadline; the mixin keeps vanilla's powder-snow state alive until then,
+            // after the hit itself has already set frozen ticks to the threshold and applied Slowness.
             if (isFullCharge(attacker)) {
-                FrostboundHandler.applyFrostbound(event.getEntity(), (int) value);
+                FrostboundHandler.applyFrostbound(event.getEntity(), affix.rarity(), (int) value);
             }
             return;
         }

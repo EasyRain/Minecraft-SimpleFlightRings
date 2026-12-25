@@ -214,7 +214,7 @@
   "ring_prefix.simpleflightring.cloudstride.unit": "飞行速度 +%s",
   "ring_prefix.simpleflightring.enduring.unit": "飞行耗耐久 -%s",
   "ring_prefix.simpleflightring.updraft.unit": "垂直飞行速度 +%s",
-  "ring_prefix.simpleflightring.frostbound.unit": "满蓄力命中使目标视为身处细雪中 %s 秒",
+  "ring_prefix.simpleflightring.frostbound.unit": "满蓄力命中使目标立即完全冻结并视为身处细雪中 %s 秒，同时附加缓慢 %s",
   "ring_rarity.simpleflightring.common": "普通",
   "ring_rarity.simpleflightring.rare": "稀有",
   "ring_rarity.simpleflightring.epic": "史诗",

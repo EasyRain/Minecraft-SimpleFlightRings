@@ -121,11 +121,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** 乘云: vertical flight input speed (both climbing and descending); sacred reaches +200%. */
         UPDRAFT("updraft", Kind.PERCENT, 0.20, 0.40, 0.80, 1.20, 2.00),
         /**
-         * 霜冻: a full-charge hit leaves the target counting as if it were standing in powder snow for
-         * this many seconds. Vanilla then owns the whole freeze: +1 frozen tick per tick (at most the
-         * freeze threshold, then freeze damage every 40 ticks) and/or its normal thawing when the
-         * timer runs out. Uses {@link Kind#SPECIAL} because the number is a duration in seconds, not
-         * an effect level.
+         * 霜冻: a full-charge hit immediately sets frozen ticks to the vanilla freeze threshold and
+         * leaves the target counting as if it were standing in powder snow for this many seconds
+         * (freeze damage every 40 ticks while fully frozen, then normal thawing when the timer runs
+         * out). Also applies vanilla Slowness for the same duration - I / I / II / II / III for the
+         * five rarities, including freeze-immune targets. Uses {@link Kind#SPECIAL} because the
+         * number is a duration in seconds, not an effect level.
          */
         FROSTBOUND("frostbound", Kind.SPECIAL, 8, 12, 18, 26, 36);
 
@@ -188,6 +189,10 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                 formatted = Math.round(value * 100.0) + "%";
             } else {
                 formatted = value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
+            }
+            if (this == FROSTBOUND) {
+                return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted,
+                        FrostboundHandler.slownessLevelLabel(rarity));
             }
             return Component.translatable("ring_prefix.simpleflightring." + key + ".unit", formatted);
         }
