@@ -84,6 +84,13 @@ public final class RingAffixHandler {
             }
             return;
         }
+        if (prefix == RingAffix.Prefix.FROSTBOUND) {
+            // 霜冻: remember a deadline; the mixin keeps vanilla's powder-snow state alive until then.
+            if (isFullCharge(attacker)) {
+                FrostboundHandler.applyFrostbound(event.getEntity(), (int) value);
+            }
+            return;
+        }
         if (prefix != RingAffix.Prefix.WITHERING && prefix != RingAffix.Prefix.VENOMOUS) {
             if (prefix == RingAffix.Prefix.SUNDERING || prefix == RingAffix.Prefix.BRITTLE) {
                 shred(event, attacker, prefix, value);

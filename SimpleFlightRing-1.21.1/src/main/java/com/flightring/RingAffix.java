@@ -75,7 +75,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 13 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 17 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -119,7 +119,15 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** 续航: reduces continuous flight durability consumption. */
         ENDURING("enduring", Kind.PERCENT, 0.08, 0.16, 0.32, 0.48, 0.72),
         /** 乘云: vertical flight input speed (both climbing and descending); sacred reaches +200%. */
-        UPDRAFT("updraft", Kind.PERCENT, 0.20, 0.40, 0.80, 1.20, 2.00);
+        UPDRAFT("updraft", Kind.PERCENT, 0.20, 0.40, 0.80, 1.20, 2.00),
+        /**
+         * 霜冻: a full-charge hit leaves the target counting as if it were standing in powder snow for
+         * this many seconds. Vanilla then owns the whole freeze: +1 frozen tick per tick (at most the
+         * freeze threshold, then freeze damage every 40 ticks) and/or its normal thawing when the
+         * timer runs out. Uses {@link Kind#SPECIAL} because the number is a duration in seconds, not
+         * an effect level.
+         */
+        FROSTBOUND("frostbound", Kind.SPECIAL, 8, 12, 18, 26, 36);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
