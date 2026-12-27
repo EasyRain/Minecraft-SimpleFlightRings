@@ -104,7 +104,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 22 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 24 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -175,9 +175,13 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** 学者: extra experience dropped by mobs this ring wearer kills. */
         SCHOLAR("scholar", Kind.PERCENT, 0.10, 0.20, 0.35, 0.50, 0.75),
         /** 吸血: a share of the actual health damage dealt is healed back. */
-        LEECHING("leeching", Kind.PERCENT, 0.005, 0.01, 0.02, 0.03, 0.05),
+        LEECHING("leeching", Kind.PERCENT, 0.01, 0.02, 0.04, 0.06, 0.10),
         /** 贪婪: chance to double a kill's drops once. */
-        GREEDY("greedy", Kind.PERCENT, 0.10, 0.20, 0.35, 0.50, 0.75);
+        GREEDY("greedy", Kind.PERCENT, 0.10, 0.20, 0.35, 0.50, 0.75),
+        /** 灭骸: extra damage against the undead tag. */
+        BONECRUSHER("bonecrusher", Kind.PERCENT, 0.08, 0.16, 0.25, 0.35, 0.50),
+        /** 碎壳: extra damage against the arthropod tag. */
+        SHELLBREAKER("shellbreaker", Kind.PERCENT, 0.08, 0.16, 0.25, 0.35, 0.50);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
@@ -429,6 +433,10 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                     new Change(ModAttributes.LIFE_STEAL, value, AttributeModifier.Operation.ADD_VALUE, id));
             case GREEDY -> java.util.List.of(
                     new Change(ModAttributes.EXTRA_DROP_CHANCE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case BONECRUSHER -> java.util.List.of(
+                    new Change(ModAttributes.UNDEAD_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case SHELLBREAKER -> java.util.List.of(
+                    new Change(ModAttributes.ARTHROPOD_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
             default -> java.util.List.of();
         };
     }

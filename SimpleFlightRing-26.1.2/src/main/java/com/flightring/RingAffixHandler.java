@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -39,6 +40,9 @@ public final class RingAffixHandler {
      * this way with a {@code ThreadLocal<AtomicBoolean>}.
      */
     private static final ThreadLocal<Boolean> REENTRANT = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /** Fractional leech healing carried between hits so small shares still add up to whole points. */
+    private static final java.util.Map<java.util.UUID, Double> LEECH_CREDIT = new java.util.HashMap<>();
 
     /** How long (in game ticks) the anvil detection window stays open after the last tick with it open. */
     private static final long ANVIL_WINDOW_TICKS = 20L;
@@ -84,9 +88,10 @@ public final class RingAffixHandler {
 
     /**
      * 吸血: heal a share of the health damage actually dealt. Read from the post-damage event so
-     * armour, resistance, absorption and overkill are already accounted for; floor the amount per
-     * hit so tiny hits do not turn into free healing. THORNS (our own reflected damage received)
-     * must not heal us. The attack-cooldown gate matches the other on-hit affixes.
+     * armour, resistance, absorption and overkill are already accounted for. The fractional part
+     * is carried between hits so ordinary weapons still add up to real healing; the total healed
+     * never exceeds healthDamage * share and no free point is created. THORNS (our own reflected
+     * damage received) must not heal us. The attack-cooldown gate matches the other on-hit affixes.
      */
     public static void onLivingDamagePost(LivingDamageEvent.Post event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) {
@@ -97,11 +102,19 @@ public final class RingAffixHandler {
             return;
         }
         double fraction = attacker.getAttributeValue(ModAttributes.LIFE_STEAL);
-        if (fraction <= 0.0D) {
+        if (fraction <= 0.0D || !attacker.isAlive() || attacker.getHealth() >= attacker.getMaxHealth()) {
             return;
         }
-        float heal = (float) Math.floor(event.getHealthDamage() * fraction);
-        if (heal >= 1.0F && attacker.isAlive()) {
+        double pooled = LEECH_CREDIT.getOrDefault(attacker.getUUID(), 0.0D)
+                + event.getHealthDamage() * fraction;
+        int heal = (int) Math.floor(pooled);
+        double remainder = pooled - heal;
+        if (remainder < 1.0E-9D) {
+            LEECH_CREDIT.remove(attacker.getUUID());
+        } else {
+            LEECH_CREDIT.put(attacker.getUUID(), remainder);
+        }
+        if (heal >= 1) {
             attacker.heal(heal);
         }
     }
@@ -170,6 +183,22 @@ public final class RingAffixHandler {
                     && (attacker.getAbilities().flying || attacker.isFallFlying());
             if (isFullCharge(attacker) && flying) {
                 double bonus = attacker.getAttributeValue(ModAttributes.SKYBORNE_DAMAGE);
+                event.setAmount((float) (event.getAmount() * (1.0 + bonus)));
+            }
+            return;
+        }
+        if (prefix == RingAffix.Prefix.BONECRUSHER) {
+            // 灭骸: full-charge bonus against the undead entity tag (same gate as the other on-hit affixes).
+            if (isFullCharge(attacker) && isInTag(event.getEntity(), EntityTypeTags.UNDEAD)) {
+                double bonus = attacker.getAttributeValue(ModAttributes.UNDEAD_DAMAGE);
+                event.setAmount((float) (event.getAmount() * (1.0 + bonus)));
+            }
+            return;
+        }
+        if (prefix == RingAffix.Prefix.SHELLBREAKER) {
+            // 碎壳: full-charge bonus against the arthropod entity tag; the counterpart of 灭骸.
+            if (isFullCharge(attacker) && isInTag(event.getEntity(), EntityTypeTags.ARTHROPOD)) {
+                double bonus = attacker.getAttributeValue(ModAttributes.ARTHROPOD_DAMAGE);
                 event.setAmount((float) (event.getAmount() * (1.0 + bonus)));
             }
             return;
@@ -390,5 +419,11 @@ public final class RingAffixHandler {
     /** Whether the vanilla attack cooldown is full - the "no auto-clicker" rule. */
     private static boolean isFullCharge(ServerPlayer player) {
         return player.getAttackStrengthScale(0.5F) >= 1.0F;
+    }
+
+    /** Entity-type tag test: 26.1.2's Entity implements TypedInstance and has is(tag) directly. */
+    private static boolean isInTag(LivingEntity entity,
+                                   net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> tag) {
+        return entity.is(tag);
     }
 }

@@ -58,6 +58,16 @@ public final class ModAttributes {
             "skyborne_damage",
             () -> new PercentageAttribute("simpleflightring:skyborne_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
 
+    /** 灭骸: extra damage against the undead tag (0.50 = +50%). */
+    public static final DeferredHolder<Attribute, Attribute> UNDEAD_DAMAGE = ATTRIBUTES.register(
+            "undead_damage",
+            () -> new PercentageAttribute("simpleflightring:undead_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 碎壳: extra damage against the arthropod tag (0.50 = +50%). */
+    public static final DeferredHolder<Attribute, Attribute> ARTHROPOD_DAMAGE = ATTRIBUTES.register(
+            "arthropod_damage",
+            () -> new PercentageAttribute("simpleflightring:arthropod_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
     /** 学者: extra experience from mobs killed by the wearer (0.75 = +75%). */
     public static final DeferredHolder<Attribute, Attribute> EXPERIENCE_GAIN = ATTRIBUTES.register(
             "experience_gain",
@@ -102,6 +112,8 @@ public final class ModAttributes {
         event.add(EntityType.PLAYER, RANGED_DAMAGE);
         event.add(EntityType.PLAYER, THORNS_DAMAGE);
         event.add(EntityType.PLAYER, SKYBORNE_DAMAGE);
+        event.add(EntityType.PLAYER, UNDEAD_DAMAGE);
+        event.add(EntityType.PLAYER, ARTHROPOD_DAMAGE);
         event.add(EntityType.PLAYER, EXPERIENCE_GAIN);
         event.add(EntityType.PLAYER, LIFE_STEAL);
         event.add(EntityType.PLAYER, EXTRA_DROP_CHANCE);
