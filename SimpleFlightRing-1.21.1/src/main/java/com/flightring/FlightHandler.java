@@ -116,8 +116,17 @@ public class FlightHandler {
     private static void tick(ServerPlayer player) {
         PlayerState state = STATES.computeIfAbsent(player.getUUID(), uuid -> new PlayerState());
         ItemStack ring = findRing(player, state);
-        int cloudstridePercent = (int) Math.round(affixValue(ring, RingAffix.Prefix.CLOUDSTRIDE) * 100.0D);
-        int updraftPercent = (int) Math.round(affixValue(ring, RingAffix.Prefix.UPDRAFT) * 100.0D);
+        // Mirror the affix-driven flight stats onto the player's real attributes: this exposes them
+        // to attribute UIs (ApothicAttributes) and keeps the shown values tied to the ring that
+        // actually drives flight, wherever that ring is carried (Curios, inventory or backpack).
+        ModAttributes.syncTransientBonus(player, ModAttributes.FLIGHT_SPEED, "active_cloudstride",
+                affixValue(ring, RingAffix.Prefix.CLOUDSTRIDE));
+        ModAttributes.syncTransientBonus(player, ModAttributes.VERTICAL_FLIGHT_SPEED, "active_updraft",
+                affixValue(ring, RingAffix.Prefix.UPDRAFT));
+        ModAttributes.syncTransientBonus(player, ModAttributes.FLIGHT_ENDURANCE, "active_enduring",
+                affixValue(ring, RingAffix.Prefix.ENDURING));
+        int cloudstridePercent = (int) Math.round(player.getAttributeValue(ModAttributes.FLIGHT_SPEED) * 100.0D);
+        int updraftPercent = (int) Math.round(player.getAttributeValue(ModAttributes.VERTICAL_FLIGHT_SPEED) * 100.0D);
         int efficiencyPercent = ring.isEmpty() ? 0 : 10 * efficiencyLevel(player, ring);
 
         // Push the server-authoritative total flight time and active flight-affix bonuses to the

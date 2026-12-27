@@ -77,7 +77,8 @@ public final class RingAffixHandler {
         if (prefix == RingAffix.Prefix.PRECISE) {
             // Only projectile damage (arrows, tridents, thrown potions, modded projectiles that use the tag).
             if (event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
-                event.setAmount((float) (event.getAmount() * (1.0 + value)));
+                double bonus = attacker.getAttributeValue(ModAttributes.RANGED_DAMAGE);
+                event.setAmount((float) (event.getAmount() * (1.0 + bonus)));
             }
             return;
         }
@@ -87,7 +88,8 @@ public final class RingAffixHandler {
             boolean flying = !attacker.onGround()
                     && (attacker.getAbilities().flying || attacker.isFallFlying());
             if (isFullCharge(attacker) && flying) {
-                event.setAmount((float) (event.getAmount() * (1.0 + value)));
+                double bonus = attacker.getAttributeValue(ModAttributes.SKYBORNE_DAMAGE);
+                event.setAmount((float) (event.getAmount() * (1.0 + bonus)));
             }
             return;
         }
@@ -205,7 +207,7 @@ public final class RingAffixHandler {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) {
             return;
         }
-        double reflect = affix.prefix().value(affix.rarity())
+        double reflect = victim.getAttributeValue(ModAttributes.THORNS_DAMAGE)
                 * attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
         if (reflect <= 0.0) {
             return;

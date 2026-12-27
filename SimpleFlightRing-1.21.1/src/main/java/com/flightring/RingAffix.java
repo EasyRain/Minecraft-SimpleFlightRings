@@ -378,9 +378,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The attribute changes of this affix. Only the plain attribute prefixes appear here; the
-     * event-driven ones (thorned / reborn / precise / withering / venomous / piercing / brittle)
-     * grant nothing through this channel and are handled by their own hooks - see the TODO below.
+     * The attribute changes of this affix. Besides the vanilla attribute bonuses (armour, health,
+     * attack damage, movement speed, luck) this also exposes the mod's own percentage attributes
+     * for ranged damage, thorns reflect and damage while flying. Those three custom attributes are
+     * what RingAffixHandler reads (and what ApothicAttributes' GUI shows); the other event-driven
+     * prefixes (withering / venomous / reborn / sundering / brittle / frostbound / igniting) still
+     * have no attribute and are handled by their own hooks.
      */
     public java.util.List<Change> attributeChanges() {
         double value = prefix.value(rarity);
@@ -399,6 +402,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                             AttributeModifier.Operation.ADD_VALUE, id));
             case FORTUNATE -> java.util.List.of(
                     new Change(Attributes.LUCK, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case PRECISE -> java.util.List.of(
+                    new Change(ModAttributes.RANGED_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case THORNED -> java.util.List.of(
+                    new Change(ModAttributes.THORNS_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case SKYBORNE -> java.util.List.of(
+                    new Change(ModAttributes.SKYBORNE_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
             default -> java.util.List.of();
         };
     }
@@ -436,8 +445,4 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         return Rarity.COMMON;
     }
 
-    // TODO(framework): the event-driven halves of THORNED / REBORN / PRECISE / WITHERING /
-    //  VENOMOUS / SUNDERING / BRITTLE (full-charge on-hit hook, totem save + charge bar,
-    //  projectile damage share, armour / max-health shredding with the "dies when max health
-    //  falls below current health" fallback) - see docs/PLAN-随机属性戒指.md §2 and §3.1.
 }

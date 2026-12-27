@@ -1,25 +1,29 @@
 package com.flightring;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.PercentageAttribute;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The mod's own attributes - exactly one so far.
- * <p>
- * {@link #DODGE_CHANCE} is the relic rings' dodge for the case where ApothicAttributes is NOT
- * installed. That mod owns the very same concept ({@code apothic_attributes:dodge_chance}), so
- * with it installed our values are handed to ITS attribute instead (see
- * {@link ApothicAttributesCompat}) and this one stays at zero. Having our own is what makes
- * Curios list the dodge on the ring's tooltip in both cases, and what
- * {@link RelicDodgeHandler} rolls when the mythic mod is missing.
+ * The mod's own attributes. Besides {@link #DODGE_CHANCE} (the fallback when ApothicAttributes'
+ * dodge attribute is absent), these expose the non-vanilla stat bonuses of random affixes as real
+ * player attributes. ApothicAttributes' Attributes GUI iterates every registered attribute and
+ * shows each one on the player, so simply registering them and putting the ring's modifiers on the
+ * player (through Curios for the worn-ring damage stats, through {@link FlightHandler} for the
+ * carried-anywhere flight stats) makes them visible there with percentage formatting. The mod
+ * still has no compile-time or runtime dependency on ApothicAttributes.
  * <p>
  * A registered attribute only exists on an entity if that entity's attribute supplier has it,
- * so it must also be added to the player (see {@link #onEntityAttributeModification}).
+ * so every attribute must also be added to the player (see {@link #onEntityAttributeModification}).
  */
 public final class ModAttributes {
 
@@ -36,11 +40,75 @@ public final class ModAttributes {
             "dodge_chance",
             () -> new PercentageAttribute("simpleflightring:dodge_chance", 0.0D, 0.0D, 1.0D).setSyncable(true));
 
+    /** 精准: projectile damage bonus (0.27 = +27%), applied by RingAffixHandler. */
+    public static final DeferredHolder<Attribute, Attribute> RANGED_DAMAGE = ATTRIBUTES.register(
+            "ranged_damage",
+            () -> new PercentageAttribute("simpleflightring:ranged_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 荆棘: share of the attacker's attack damage reflected back (0.45 = 45%). */
+    public static final DeferredHolder<Attribute, Attribute> THORNS_DAMAGE = ATTRIBUTES.register(
+            "thorns_damage",
+            () -> new PercentageAttribute("simpleflightring:thorns_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 凌空: damage bonus while actually flying or elytra-gliding (0.35 = +35%). */
+    public static final DeferredHolder<Attribute, Attribute> SKYBORNE_DAMAGE = ATTRIBUTES.register(
+            "skyborne_damage",
+            () -> new PercentageAttribute("simpleflightring:skyborne_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 云行: horizontal flight speed bonus (0.45 = +45%); mirrored from the active ring every tick. */
+    public static final DeferredHolder<Attribute, Attribute> FLIGHT_SPEED = ATTRIBUTES.register(
+            "flight_speed",
+            () -> new PercentageAttribute("simpleflightring:flight_speed", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 乘云: vertical flight speed bonus (2.0 = +200%); mirrored from the active ring every tick. */
+    public static final DeferredHolder<Attribute, Attribute> VERTICAL_FLIGHT_SPEED = ATTRIBUTES.register(
+            "vertical_flight_speed",
+            () -> new PercentageAttribute("simpleflightring:vertical_flight_speed", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 续航: share of continuous-flight durability use saved (0.72 = 72%); mirrored every tick. */
+    public static final DeferredHolder<Attribute, Attribute> FLIGHT_ENDURANCE = ATTRIBUTES.register(
+            "flight_endurance",
+            () -> new PercentageAttribute("simpleflightring:flight_endurance", 0.0D, 0.0D, 1.0D).setSyncable(true));
+
     private ModAttributes() {
     }
 
     /** Attributes have to be part of an entity type's supplier to be applied to it. */
     public static void onEntityAttributeModification(EntityAttributeModificationEvent event) {
         event.add(EntityType.PLAYER, DODGE_CHANCE);
+        event.add(EntityType.PLAYER, RANGED_DAMAGE);
+        event.add(EntityType.PLAYER, THORNS_DAMAGE);
+        event.add(EntityType.PLAYER, SKYBORNE_DAMAGE);
+        event.add(EntityType.PLAYER, FLIGHT_SPEED);
+        event.add(EntityType.PLAYER, VERTICAL_FLIGHT_SPEED);
+        event.add(EntityType.PLAYER, FLIGHT_ENDURANCE);
+    }
+
+    /**
+     * Mirror one affix-driven flight stat onto the player's attribute map with a transient,
+     * id-stable modifier (so it stays in sync with the active ring wherever that ring is carried
+     * and shows up in attribute UIs). Does nothing while the amount is unchanged; removing the
+     * ring (amount &lt;= 0) removes our modifier again.
+     */
+    public static void syncTransientBonus(Player player, Holder<Attribute> attribute, String idPath, double amount) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(FlightRingMod.MODID, idPath);
+        AttributeModifier existing = instance.getModifier(id);
+        if (amount <= 0.0D) {
+            if (existing != null) {
+                instance.removeModifier(id);
+            }
+            return;
+        }
+        if (existing != null && Math.abs(existing.amount() - amount) < 1.0E-9D) {
+            return;
+        }
+        if (existing != null) {
+            instance.removeModifier(id);
+        }
+        instance.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
     }
 }

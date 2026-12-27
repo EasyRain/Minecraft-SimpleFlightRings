@@ -4,6 +4,20 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 优化 · Apothic Attributes 属性界面适配
+
+- 把原先靠伤害事件直接计算的 **精准**、**荆棘**、**凌空** 改为真实的玩家百分比属性：
+  `simpleflightring:ranged_damage`（远程伤害 +3/6/12/18/27%）、
+  `simpleflightring:thorns_damage`（荆棘反伤 +5/10/20/30/45%）、
+  `simpleflightring:skyborne_damage`（飞行时伤害 +5/10/16/25/35%）；对应的伤害处理器改为读取这些属性。
+- 新增 `simpleflightring:flight_speed`（水平飞行速度）、`simpleflightring:vertical_flight_speed`（垂直飞行速度）、
+  `simpleflightring:flight_endurance`（飞行耐久节省）三个属性：每 tick 按当前生效的飞行戒指（Curios 槽/背包/
+  精妙背包）同步，数值分别是云行/乘云/续航的同档加成。
+- 安装 Apothic Attributes 后，它的 Attributes 属性界面会自动显示以上属性及其数值、修饰符；原有的护甲、最大生命、
+  攻击伤害、移动速度、闪避、幸运等属性也正常显示。自定义属性注册在原版属性注册表里，**不装 Apothic Attributes
+  也照常生效**，没有新增硬依赖。凋零、荼毒、霜冻、燃烧、破甲、脆弱、重生仍为命中触发效果，不是持久属性，
+  继续显示在戒指 Tooltip 中。战斗数值与判定不变。
+
 ### 调整 · 重铸石与词缀戒指的掉落
 
 - **重铸石**：任意箱子的战利品额外进行一次 10% 判定，命中给 1~5 个；每箱只判定一次，没命中就没有。
