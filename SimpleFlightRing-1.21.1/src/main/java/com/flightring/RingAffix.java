@@ -75,6 +75,15 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         };
     }
 
+    /** Formats a fraction as a percent, keeping a decimal only when needed (0.005 -> "0.5%"). */
+    public static String percentText(double fraction) {
+        double percent = fraction * 100.0D;
+        if (Math.abs(percent - Math.rint(percent)) < 1.0E-6D) {
+            return Math.round(percent) + "%";
+        }
+        return String.format(java.util.Locale.ROOT, "%.1f", percent) + "%";
+    }
+
     /** How a prefix's value is meant to be read. */
     public enum Kind {
         /** Flat amount (luck, dodge, ...). */
@@ -95,7 +104,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 19 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 22 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -162,7 +171,13 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
          * damage. A plain jump does not count. This replaces the old "高空" and "俯冲" ideas in
          * one prefix; there is no fall-distance bonus. Uses {@link Kind#PERCENT}.
          */
-        SKYBORNE("skyborne", Kind.PERCENT, 0.05, 0.10, 0.16, 0.25, 0.35);
+        SKYBORNE("skyborne", Kind.PERCENT, 0.05, 0.10, 0.16, 0.25, 0.35),
+        /** 学者: extra experience dropped by mobs this ring wearer kills. */
+        SCHOLAR("scholar", Kind.PERCENT, 0.10, 0.20, 0.35, 0.50, 0.75),
+        /** 吸血: a share of the actual health damage dealt is healed back. */
+        LEECHING("leeching", Kind.PERCENT, 0.005, 0.01, 0.02, 0.03, 0.05),
+        /** 贪婪: chance to double a kill's drops once. */
+        GREEDY("greedy", Kind.PERCENT, 0.10, 0.20, 0.35, 0.50, 0.75);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
@@ -239,7 +254,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                 // Effect affixes show their amplifier as a Roman level: 0 -> I, 1 -> II, 2 -> III.
                 formatted = RingAffix.romanLevel((int) value + 1);
             } else if (kind == Kind.PERCENT || kind == Kind.PERCENT_TOTAL) {
-                formatted = Math.round(value * 100.0) + "%";
+                formatted = RingAffix.percentText(value);
             } else {
                 formatted = value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
             }
@@ -408,6 +423,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                     new Change(ModAttributes.THORNS_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
             case SKYBORNE -> java.util.List.of(
                     new Change(ModAttributes.SKYBORNE_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case SCHOLAR -> java.util.List.of(
+                    new Change(ModAttributes.EXPERIENCE_GAIN, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case LEECHING -> java.util.List.of(
+                    new Change(ModAttributes.LIFE_STEAL, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case GREEDY -> java.util.List.of(
+                    new Change(ModAttributes.EXTRA_DROP_CHANCE, value, AttributeModifier.Operation.ADD_VALUE, id));
             default -> java.util.List.of();
         };
     }

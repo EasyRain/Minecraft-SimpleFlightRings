@@ -58,6 +58,21 @@ public final class ModAttributes {
             "skyborne_damage",
             () -> new PercentageAttribute("simpleflightring:skyborne_damage", 0.0D, 0.0D, 10.0D).setSyncable(true));
 
+    /** 学者: extra experience from mobs killed by the wearer (0.75 = +75%). */
+    public static final DeferredHolder<Attribute, Attribute> EXPERIENCE_GAIN = ATTRIBUTES.register(
+            "experience_gain",
+            () -> new PercentageAttribute("simpleflightring:experience_gain", 0.0D, 0.0D, 10.0D).setSyncable(true));
+
+    /** 吸血: share of actual health damage dealt that is healed back (0.05 = 5%). */
+    public static final DeferredHolder<Attribute, Attribute> LIFE_STEAL = ATTRIBUTES.register(
+            "life_steal",
+            () -> new PercentageAttribute("simpleflightring:life_steal", 0.0D, 0.0D, 1.0D).setSyncable(true));
+
+    /** 贪婪: chance that a kill's drops are rolled one extra time (0.75 = 75%). */
+    public static final DeferredHolder<Attribute, Attribute> EXTRA_DROP_CHANCE = ATTRIBUTES.register(
+            "extra_drop_chance",
+            () -> new PercentageAttribute("simpleflightring:extra_drop_chance", 0.0D, 0.0D, 1.0D).setSyncable(true));
+
     /** 云行: horizontal flight speed bonus (0.45 = +45%); mirrored from the active ring every tick. */
     public static final DeferredHolder<Attribute, Attribute> FLIGHT_SPEED = ATTRIBUTES.register(
             "flight_speed",
@@ -87,6 +102,9 @@ public final class ModAttributes {
         event.add(EntityType.PLAYER, RANGED_DAMAGE);
         event.add(EntityType.PLAYER, THORNS_DAMAGE);
         event.add(EntityType.PLAYER, SKYBORNE_DAMAGE);
+        event.add(EntityType.PLAYER, EXPERIENCE_GAIN);
+        event.add(EntityType.PLAYER, LIFE_STEAL);
+        event.add(EntityType.PLAYER, EXTRA_DROP_CHANCE);
         event.add(EntityType.PLAYER, FLIGHT_SPEED);
         event.add(EntityType.PLAYER, VERTICAL_FLIGHT_SPEED);
         event.add(EntityType.PLAYER, FLIGHT_ENDURANCE);

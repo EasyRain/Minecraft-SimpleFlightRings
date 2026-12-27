@@ -1,5 +1,8 @@
 package com.flightring;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -8,7 +11,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
@@ -61,6 +68,80 @@ public final class RingAffixHandler {
         } finally {
             REENTRANT.set(Boolean.FALSE);
         }
+    }
+
+    /** 学者: scale the experience dropped by mobs killed by a player wearing this affix. */
+    public static void onExperienceDrop(LivingExperienceDropEvent event) {
+        if (event.isCanceled() || !(event.getAttackingPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        double bonus = player.getAttributeValue(ModAttributes.EXPERIENCE_GAIN);
+        if (bonus <= 0.0D) {
+            return;
+        }
+        event.setDroppedExperience((int) Math.round(event.getDroppedExperience() * (1.0D + bonus)));
+    }
+
+    /**
+     * 吸血: heal a share of the health damage actually dealt. Read from the post-damage event so
+     * armour, resistance, absorption and overkill are already accounted for; floor the amount per
+     * hit so tiny hits do not turn into free healing. THORNS (our own reflected damage received)
+     * must not heal us. The attack-cooldown gate matches the other on-hit affixes.
+     */
+    public static void onLivingDamagePost(LivingDamageEvent.Post event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) {
+            return;
+        }
+        LivingEntity victim = event.getEntity();
+        if (victim == attacker || event.getSource().is(DamageTypes.THORNS) || !isFullCharge(attacker)) {
+            return;
+        }
+        double fraction = attacker.getAttributeValue(ModAttributes.LIFE_STEAL);
+        if (fraction <= 0.0D) {
+            return;
+        }
+        float heal = (float) Math.floor(event.getNewDamage() * fraction);
+        if (heal >= 1.0F && attacker.isAlive()) {
+            attacker.heal(heal);
+        }
+    }
+
+    /** 贪婪: one independent roll per kill for an extra copy of the drops. */
+    public static void onLivingDrops(LivingDropsEvent event) {
+        if (event.isCanceled() || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        double chance = player.getAttributeValue(ModAttributes.EXTRA_DROP_CHANCE);
+        LivingEntity victim = event.getEntity();
+        if (chance <= 0.0D || victim.getRandom().nextFloat() >= chance) {
+            return;
+        }
+        doubleDrops(victim.level(), event.getDrops());
+    }
+
+    /**
+     * Duplicates every drop once: stacks are doubled when they fit, and a stack that would
+     * overflow its maximum size is split into extra item entities instead of being clamped.
+     */
+    private static void doubleDrops(net.minecraft.world.level.Level level, Collection<ItemEntity> drops) {
+        List<ItemEntity> extra = new ArrayList<>();
+        for (ItemEntity drop : drops) {
+            ItemStack stack = drop.getItem();
+            int doubled = stack.getCount() * 2;
+            int max = stack.getMaxStackSize();
+            if (doubled <= max) {
+                stack.setCount(doubled);
+                continue;
+            }
+            stack.setCount(max);
+            for (int rest = doubled - max; rest > 0; rest -= max) {
+                ItemEntity overflow = new ItemEntity(level, drop.getX(), drop.getY(), drop.getZ(),
+                        stack.copyWithCount(Math.min(rest, max)));
+                overflow.setDefaultPickUpDelay();
+                extra.add(overflow);
+            }
+        }
+        drops.addAll(extra);
     }
 
     /** 精准 (projectile share) and 凋零 / 荼毒 (full-charge on-hit) - read from the attacker's ring. */

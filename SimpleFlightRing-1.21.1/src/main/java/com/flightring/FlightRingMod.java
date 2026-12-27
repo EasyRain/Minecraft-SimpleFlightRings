@@ -69,6 +69,10 @@ public class FlightRingMod {
         NeoForge.EVENT_BUS.addListener(RingUpgradeHandler::onCrafted);
         // Event-driven affix prefixes, batch 1: 精准 / 凋零 / 荼毒 / 荆棘.
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onIncomingDamage);
+        // 吸血 (post-damage heal), 学者 (mob XP) and 贪婪 (extra drop roll).
+        NeoForge.EVENT_BUS.addListener(RingAffixHandler::onLivingDamagePost);
+        NeoForge.EVENT_BUS.addListener(RingAffixHandler::onExperienceDrop);
+        NeoForge.EVENT_BUS.addListener(RingAffixHandler::onLivingDrops);
         // 燃烧: after each living tick, re-ignite a target whose burning window is still open.
         NeoForge.EVENT_BUS.addListener(IgnitingHandler::onEntityTick);
         // Settle a reforged ring that is sitting on the player's cursor (normal click in the anvil).
