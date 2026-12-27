@@ -218,7 +218,7 @@
   "ring_prefix.simpleflightring.updraft.unit": "Vertical flight speed +%s",
   "ring_prefix.simpleflightring.frostbound.unit": "Attacks inflict freezing and Slowness %s for %s s",
   "ring_prefix.simpleflightring.igniting.unit": "Attacks inflict continuous burning for %s s",
-  "ring_prefix.simpleflightring.skyborne.unit": "Airborne damage +%s",
+  "ring_prefix.simpleflightring.skyborne.unit": "Damage while flying +%s",
   "ring_rarity.simpleflightring.common": "Common",
   "ring_rarity.simpleflightring.rare": "Rare",
   "ring_rarity.simpleflightring.epic": "Epic",
