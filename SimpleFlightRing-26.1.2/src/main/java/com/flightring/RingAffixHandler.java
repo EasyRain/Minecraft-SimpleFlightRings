@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -119,7 +120,7 @@ public final class RingAffixHandler {
         }
     }
 
-    /** 贪婪: one independent roll per kill for an extra copy of the drops. */
+    /** 贪婪: one independent reroll of the loot table per kill (same idea as Apotheosis' Scavenger). */
     public static void onLivingDrops(LivingDropsEvent event) {
         if (event.isCanceled() || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
@@ -129,32 +130,33 @@ public final class RingAffixHandler {
         if (chance <= 0.0D || victim.getRandom().nextFloat() >= chance) {
             return;
         }
-        doubleDrops(victim.level(), event.getDrops());
+        rerollDrops(victim, event.getSource(), event.getDrops());
     }
 
     /**
-     * Duplicates every drop once: stacks are doubled when they fit, and a stack that would
-     * overflow its maximum size is split into extra item entities instead of being clamped.
+     * Rolls the victim's loot table one more time and adds the freshly generated drops to the
+     * event. Re-running the table (instead of copying existing stacks) means every random roll is
+     * made anew - for example Apotheosis items get independent affixes, not two identical copies.
+     * 26.1.2's public consumer overload collects the new ItemStacks directly, so no capture list or
+     * reflection is needed on this version.
      */
-    private static void doubleDrops(net.minecraft.world.level.Level level, Collection<ItemEntity> drops) {
-        List<ItemEntity> extra = new ArrayList<>();
-        for (ItemEntity drop : drops) {
-            ItemStack stack = drop.getItem();
-            int doubled = stack.getCount() * 2;
-            int max = stack.getMaxStackSize();
-            if (doubled <= max) {
-                stack.setCount(doubled);
-                continue;
-            }
-            stack.setCount(max);
-            for (int rest = doubled - max; rest > 0; rest -= max) {
-                ItemEntity overflow = new ItemEntity(level, drop.getX(), drop.getY(), drop.getZ(),
-                        stack.copyWithCount(Math.min(rest, max)));
-                overflow.setDefaultPickUpDelay();
-                extra.add(overflow);
-            }
+    private static void rerollDrops(LivingEntity victim, DamageSource source, Collection<ItemEntity> drops) {
+        if (!(victim.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return;
         }
-        drops.addAll(extra);
+        java.util.Optional<net.minecraft.resources.ResourceKey<
+                net.minecraft.world.level.storage.loot.LootTable>> table = victim.getLootTable();
+        if (table.isEmpty()) {
+            return;
+        }
+        victim.dropFromLootTable(level, source, true, table.get(), stack -> {
+            if (stack.isEmpty()) {
+                return;
+            }
+            ItemEntity drop = new ItemEntity(level, victim.getX(), victim.getY(), victim.getZ(), stack);
+            drop.setDefaultPickUpDelay();
+            drops.add(drop);
+        });
     }
 
     /** 精准 (projectile share) and 凋零 / 荼毒 (full-charge on-hit) - read from the attacker's ring. */

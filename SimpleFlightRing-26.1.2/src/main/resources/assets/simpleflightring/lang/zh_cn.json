@@ -250,7 +250,7 @@
   "ring_prefix.simpleflightring.skyborne.unit": "飞行时伤害 +%s",
   "ring_prefix.simpleflightring.scholar.unit": "经验获取 +%s",
   "ring_prefix.simpleflightring.leeching.unit": "造成伤害的 %s 转为生命",
-  "ring_prefix.simpleflightring.greedy.unit": "额外掉落一次的几率 +%s",
+  "ring_prefix.simpleflightring.greedy.unit": "双倍战利品概率 +%s",
   "ring_prefix.simpleflightring.bonecrusher.unit": "对亡灵伤害 +%s",
   "ring_prefix.simpleflightring.shellbreaker.unit": "对节肢伤害 +%s",
   "ring_rarity.simpleflightring.common": "普通",

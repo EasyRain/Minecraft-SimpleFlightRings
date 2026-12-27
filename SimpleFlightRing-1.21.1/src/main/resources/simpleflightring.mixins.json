@@ -13,6 +13,7 @@
     "IllagerAvoidMixin",
     "InfernalRingLavaMixin",
     "ItemStackRarityMixin",
+    "LivingEntityDropInvoker",
     "PlayerMixin",
     "SculkShriekerBlockEntityMixin",
     "VillagerFearMixin",

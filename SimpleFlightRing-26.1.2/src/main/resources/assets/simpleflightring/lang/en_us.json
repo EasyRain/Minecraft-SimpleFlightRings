@@ -250,7 +250,7 @@
   "ring_prefix.simpleflightring.skyborne.unit": "Damage while flying +%s",
   "ring_prefix.simpleflightring.scholar.unit": "Experience gained +%s",
   "ring_prefix.simpleflightring.leeching.unit": "Heals %s of damage dealt",
-  "ring_prefix.simpleflightring.greedy.unit": "Extra drop chance +%s",
+  "ring_prefix.simpleflightring.greedy.unit": "Double loot chance +%s",
   "ring_prefix.simpleflightring.bonecrusher.unit": "Damage to undead +%s",
   "ring_prefix.simpleflightring.shellbreaker.unit": "Damage to arthropods +%s",
   "ring_rarity.simpleflightring.common": "Common",
