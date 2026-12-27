@@ -119,6 +119,8 @@ public final class MagicLiningHandler {
         ItemStack ring = RingAbilities.wornEnergyRing(player);
         if (ring.isEmpty()) {
             REFILLS.remove(player.getUUID());
+            // No linked ring worn: clear the energy-cap attribute shown in attribute UIs.
+            ModAttributes.syncTransientBonus(player, ModAttributes.RING_ENERGY_MAX, "active_ring_energy_max", 0.0D);
             // Push "no ring" now and then, just often enough to hide the bar client-side.
             if (now % (SYNC_INTERVAL * 8) == 0) {
                 PacketDistributor.sendToPlayer(player, new RingEnergyPayload(-1.0F, 0.0F));
@@ -151,6 +153,10 @@ public final class MagicLiningHandler {
         if (now % interval == 0) {
             PacketDistributor.sendToPlayer(player, new RingEnergyPayload(energy, max));
         }
+        // Mirror the energy pool cap onto a real player attribute every tick, so attribute UIs
+        // (ApothicAttributes) show the energy cap (including Arcane Amplification); the HUD payload
+        // above still drives the bar with the current value.
+        ModAttributes.syncTransientBonus(player, ModAttributes.RING_ENERGY_MAX, "active_ring_energy_max", max);
     }
 
     @SubscribeEvent

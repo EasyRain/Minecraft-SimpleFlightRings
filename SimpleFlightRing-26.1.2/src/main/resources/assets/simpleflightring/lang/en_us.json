@@ -187,6 +187,8 @@
   "simpleflightring:vertical_flight_speed.desc": "Vertical (up and down) flight speed bonus from the Updraft affix.",
   "simpleflightring:flight_endurance": "Flight Durability Saved",
   "simpleflightring:flight_endurance.desc": "Share of continuous-flight durability use saved by the Enduring affix.",
+  "simpleflightring:ring_energy_max": "Max Ring Energy",
+  "simpleflightring:ring_energy_max.desc": "Energy pool size of the worn linked ring, including the Arcane Amplification multiplier.",
   "key.simpleflightring.ability": "Trigger Ring Ability",
   "message.simpleflightring.ability_no_ring": "No flight ring with a special ability is equipped",
   "message.simpleflightring.ability_passive": "%s has no active ability",

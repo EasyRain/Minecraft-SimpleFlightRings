@@ -13,6 +13,8 @@
 - 新增 `simpleflightring:flight_speed`（水平飞行速度）、`simpleflightring:vertical_flight_speed`（垂直飞行速度）、
   `simpleflightring:flight_endurance`（飞行耐久节省）三个属性：每 tick 按当前生效的飞行戒指（Curios 槽/背包/
   精妙背包）同步，数值分别是云行/乘云/续航的同档加成。
+- 新增 `simpleflightring:ring_energy_max`（能量上限）：佩戴 Allthemodium / 振金 / 难得素联动戒指时
+  显示其能量池上限（已计入「魔能增幅」附魔倍率；未佩戴时为 0）。当前能量仍由 HUD 能量条显示，不另设属性。
 - 安装 Apothic Attributes 后，它的 Attributes 属性界面会自动显示以上属性及其数值、修饰符；原有的护甲、最大生命、
   攻击伤害、移动速度、闪避、幸运等属性也正常显示。自定义属性注册在原版属性注册表里，**不装 Apothic Attributes
   也照常生效**，没有新增硬依赖。凋零、荼毒、霜冻、燃烧、破甲、脆弱、重生仍为命中触发效果，不是持久属性，

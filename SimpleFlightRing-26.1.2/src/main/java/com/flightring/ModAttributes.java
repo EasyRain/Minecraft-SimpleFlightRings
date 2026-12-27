@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.PercentageAttribute;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
@@ -16,11 +17,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * The mod's own attributes. Besides {@link #DODGE_CHANCE} (the fallback when ApothicAttributes'
  * dodge attribute is absent), these expose the non-vanilla stat bonuses of random affixes as real
- * player attributes. ApothicAttributes' Attributes GUI iterates every registered attribute and
- * shows each one on the player, so simply registering them and putting the ring's modifiers on the
- * player (through Curios for the worn-ring damage stats, through {@link FlightHandler} for the
- * carried-anywhere flight stats) makes them visible there with percentage formatting. The mod
- * still has no compile-time or runtime dependency on ApothicAttributes.
+ * player attributes, plus the maximum energy of the worn Allthemodium linked ring.
+ * ApothicAttributes' Attributes GUI iterates every registered attribute and shows each one on the
+ * player, so simply registering them and putting the ring's modifiers on the player (through
+ * Curios for the worn-ring damage stats, through {@link FlightHandler} for the carried-anywhere
+ * flight stats, through {@link MagicLiningHandler} for the linked rings' energy) makes them
+ * visible there with the right formatting. The mod still has no compile-time or runtime dependency
+ * on ApothicAttributes.
  * <p>
  * A registered attribute only exists on an entity if that entity's attribute supplier has it,
  * so every attribute must also be added to the player (see {@link #onEntityAttributeModification}).
@@ -70,6 +73,11 @@ public final class ModAttributes {
             "flight_endurance",
             () -> new PercentageAttribute("simpleflightring:flight_endurance", 0.0D, 0.0D, 1.0D).setSyncable(true));
 
+    /** Energy pool size of the worn linked ring, after Arcane Amplification (flat number). */
+    public static final DeferredHolder<Attribute, Attribute> RING_ENERGY_MAX = ATTRIBUTES.register(
+            "ring_energy_max",
+            () -> new RangedAttribute("simpleflightring:ring_energy_max", 0.0D, 0.0D, 1000000.0D).setSyncable(true));
+
     private ModAttributes() {
     }
 
@@ -82,6 +90,7 @@ public final class ModAttributes {
         event.add(EntityType.PLAYER, FLIGHT_SPEED);
         event.add(EntityType.PLAYER, VERTICAL_FLIGHT_SPEED);
         event.add(EntityType.PLAYER, FLIGHT_ENDURANCE);
+        event.add(EntityType.PLAYER, RING_ENERGY_MAX);
     }
 
     /**

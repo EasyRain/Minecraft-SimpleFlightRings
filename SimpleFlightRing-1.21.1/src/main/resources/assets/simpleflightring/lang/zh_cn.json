@@ -187,6 +187,8 @@
   "simpleflightring:vertical_flight_speed.desc": "飞行时上升与下降速度加成（来自「乘云」词缀）。",
   "simpleflightring:flight_endurance": "飞行耐久节省",
   "simpleflightring:flight_endurance.desc": "持续飞行时减少的戒指耐久消耗比例（来自「续航」词缀）。",
+  "simpleflightring:ring_energy_max": "能量上限",
+  "simpleflightring:ring_energy_max.desc": "当前佩戴的联动戒指的能量池上限，已计入「魔能增幅」附魔的倍率。",
   "key.simpleflightring.ability": "触发戒指能力",
   "message.simpleflightring.ability_no_ring": "未佩戴带有特殊能力的飞行戒指",
   "message.simpleflightring.ability_passive": "%s 没有主动能力",
