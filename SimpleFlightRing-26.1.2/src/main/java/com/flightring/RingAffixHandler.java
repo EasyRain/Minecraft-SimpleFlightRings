@@ -81,6 +81,13 @@ public final class RingAffixHandler {
             }
             return;
         }
+        if (prefix == RingAffix.Prefix.SKYBORNE) {
+            // 凌空: full-charge hit while not standing on the ground; one prefix, no fall-distance check.
+            if (isFullCharge(attacker) && !attacker.onGround()) {
+                event.setAmount((float) (event.getAmount() * (1.0 + value)));
+            }
+            return;
+        }
         if (prefix == RingAffix.Prefix.FROSTBOUND) {
             // 霜冻: remember a deadline; the mixin keeps vanilla's powder-snow state alive until then,
             // after the hit itself has already set frozen ticks to the threshold and applied Slowness.

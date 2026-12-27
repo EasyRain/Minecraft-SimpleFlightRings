@@ -95,7 +95,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 18 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 19 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -155,7 +155,13 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
          * whenever something puts it out, so it keeps burning for the whole duration. Uses
          * {@link Kind#SPECIAL} because the number is a duration in seconds, not an effect level.
          */
-        IGNITING("igniting", Kind.SPECIAL, 3, 5, 8, 11, 15);
+        IGNITING("igniting", Kind.SPECIAL, 3, 5, 8, 11, 15),
+        /**
+         * 凌空 (Skyborne): full-charge hits made while the attacker is off the ground deal this much
+         * more damage. This replaces the old "高空" and "俯冲" ideas in one prefix: there is no
+         * fall-distance bonus, only the airborne condition. Uses {@link Kind#PERCENT}.
+         */
+        SKYBORNE("skyborne", Kind.PERCENT, 0.06, 0.12, 0.20, 0.30, 0.45);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
