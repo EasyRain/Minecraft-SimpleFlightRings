@@ -82,8 +82,11 @@ public final class RingAffixHandler {
             return;
         }
         if (prefix == RingAffix.Prefix.SKYBORNE) {
-            // 凌空: full-charge hit while not standing on the ground; one prefix, no fall-distance check.
-            if (isFullCharge(attacker) && !attacker.onGround()) {
+            // 凌空: full-charge hit while actually flying - ability flight (ring/creative) or elytra.
+            // Requires not resting on a block, so landing with the flight toggle on does not count.
+            boolean flying = !attacker.onGround()
+                    && (attacker.getAbilities().flying || attacker.isFallFlying());
+            if (isFullCharge(attacker) && flying) {
                 event.setAmount((float) (event.getAmount() * (1.0 + value)));
             }
             return;

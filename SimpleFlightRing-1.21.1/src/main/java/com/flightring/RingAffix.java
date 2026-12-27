@@ -157,11 +157,12 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
          */
         IGNITING("igniting", Kind.SPECIAL, 3, 5, 8, 11, 15),
         /**
-         * 凌空 (Skyborne): full-charge hits made while the attacker is off the ground deal this much
-         * more damage. This replaces the old "高空" and "俯冲" ideas in one prefix: there is no
-         * fall-distance bonus, only the airborne condition. Uses {@link Kind#PERCENT}.
+         * 凌空 (Skyborne): full-charge hits made while the attacker is actually flying (ability
+         * flight such as the ring's/creative flight, or elytra gliding) deal this much more
+         * damage. A plain jump does not count. This replaces the old "高空" and "俯冲" ideas in
+         * one prefix; there is no fall-distance bonus. Uses {@link Kind#PERCENT}.
          */
-        SKYBORNE("skyborne", Kind.PERCENT, 0.06, 0.12, 0.20, 0.30, 0.45);
+        SKYBORNE("skyborne", Kind.PERCENT, 0.05, 0.10, 0.16, 0.25, 0.35);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
