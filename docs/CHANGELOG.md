@@ -4,6 +4,19 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 适配 · Advanced Loot Info 3.0.0：箱子作用范围改为 ALI 动态解析（免维护箱表清单）
+
+- ALI 3.0.0 起（ACI 1.7.0）改为逐张战利品表探测自定义条件（探测前会设置 queried loot table id），不再要求修改器枚举 `neoforge:loot_table_id`。
+  我们的三个全局战利品修改器（`reforge_stone_loot` / `ring_loot` / `directed_stone_loot`）条件改回只保留 `simpleflightring:chest_loot`
+  （戒指 / 定向石带 `require_diamond: true`）：普通重铸石自动作用于任意 `chests/` 箱子表，戒指与定向重铸石自动只作用于实时可出
+  金 / 钻石 / 下界合金的高价值箱子表。新增模组的箱子表无需再改本模组 JSON 或维护清单，运行时掉落语义不变。
+- `AliCompatPlugin` 适配 ALI 3.0.0 API：概率注册由旧版 `registerChanceModifier` 改为 `registerConditionProbability(ConfigChanceCondition.class, ...)`，
+  返回 `Prob.chance(NumberExpr.constant(当前配置概率))`；数量修正仍用 `registerCountModifier` 返回 `NumberExpr`（1~5 区间或固定值）；
+  条件 / 函数可读提示与中英语言词条不变。
+- 编译依赖（`libs/`，`compileOnly`，不会打进模组 jar）同步为两版 ALI **3.0.0** + ACI **1.7.0**；旧 ALI 2.x 插件 API 已不适用，可选集成需 ALI 3.0.0+。
+- 验证：两版离线构建成功；两版开发服务端挂 ALI 3.0.0 启动，日志均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
+  均无 `com.flightring.*` 缺失提示或 GLM 相关警告。
+
 ### 修复 · 宝箱掉落的普通戒指也随机耐久
 
 - 修正 `simpleflightring:roll_affix`：此前未抽中词缀（`affixRingChance` 未命中）会提前返回，普通戒指因此保持满耐久；
@@ -11,36 +24,27 @@
   普通戒指只是不带词缀/品质组件而不再固定满耐久；不朽（`INDESTRUCTIBLE`）戒指仍不随机伤害。
 - 同步 ALI 函数提示（「带词缀概率：20%（无论是否带词缀，耐久均随机）」及英文对应文案）与文档描述。
 
-### 改进 · Advanced Loot Info 显示掉落概率、数量与可读提示（ALI 可选兼容插件）
+### 改进 · Advanced Loot Info 显示掉落概率、数量与可读提示（ALI 3.0.0+ 可选兼容插件）
 
 - 新增可选 ALI 插件 `com.flightring.AliCompatPlugin`（标注 `@AliEntrypoint`，两版各一份）：ALI 启动时自动扫描并加载；
   未安装 ALI 时它不会被本模组任何代码引用或加载，模组不增加运行依赖（两版 jar 均未打包 ALI / ACI 类）。
 - 概率 / 数量接入 ALI 计算：
-  - 将 `simpleflightring:config_chance` 注册为 ALI 的概率修正器（`registerChanceModifier`）：ALI 换算池 / 条目概率时会乘以当前配置值，
-    掉落概率直接体现为 **10%**（重铸石）/ **5%**（飞行戒指）/ **1%**（定向重铸石），并随配置实时变化；
-  - 将 `simpleflightring:config_stone_count` 注册为 ALI 的数量修正器（`registerCountModifier`）：重铸石堆叠数量显示当前配置的区间（默认 **1~5**）。
+  - 将 `simpleflightring:config_chance` 注册为 ALI 3.x 的配置概率条件（`registerConditionProbability`）：返回
+    `Prob.chance(NumberExpr.constant(当前配置值))`，掉落概率直接体现为 **10%**（重铸石）/ **5%**（飞行戒指）/ **1%**（定向重铸石），并随配置实时变化；
+  - 将 `simpleflightring:config_stone_count` 注册为数量修正器（`registerCountModifier`）：重铸石堆叠数量显示当前配置的区间（默认 **1~5**）。
 - 补齐条件 / 函数可读提示（两版中英文 lang 各加 11 个 `simpleflightring.ali.*` 键）：
   - `config_chance` 显示当前概率与对应配置项（重铸石掉落概率 / 定向重铸石掉落概率 / 飞行戒指掉落概率）；
   - `chest_loot` 显示「任意箱子（含桶）」或「高价值箱子（可出金 / 钻石 / 下界合金）」（`ChestLootCondition` 新增 `requireDiamond()` getter 供插件读取）；
   - `config_stone_count` 显示数量区间（如 `1~5`；都为 0 时显示「不掉落」）；`roll_affix` 显示带词缀概率（默认 20%，所有掉落戒指耐久随机）；
     `directed_stone` 显示「随机定向重铸石：重掷词缀或重掷稀有度」。
-- 编译依赖（`libs/` 本地 jar，`compileOnly`，不会打进模组 jar）：1.21.1 用 ALI 2.4.0 + ACI 1.4.0；26.1.2 用 ALI 2.1.0 + ACI 1.1.0。
-- 验证：两版离线构建成功；开发服务端挂 ALI 启动，两版日志均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
-  `Registered 4 chance modifiers` / `5 count modifiers`，且不再出现 `com.flightring.*` 的 `Missing condition/function tooltips` 警告；
-  26.1.2 不挂 ALI 启动也正常。实际游戏内界面由用户复测。
+- 验证：两版离线构建成功；两版开发服务端挂 ALI 3.0.0 启动均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
+  无 `com.flightring` 的缺失提示或 GLM 警告；实际游戏内界面由用户复测。
 
 ### 修复 · 26.1.2 Advanced Loot Info 看不到箱子里的重铸石 / 定向重铸石 / 戒指
 
-- 问题：26.1.2 的 Advanced Loot Info（2.1.0）只会根据 `neoforge:loot_table_id` 条件判断 `neoforge:add_table` 全局修改器作用于哪些箱子；
-  我们的三个修改器（`reforge_stone_loot` / `ring_loot` / `directed_stone_loot`）只用了自定义 `simpleflightring:chest_loot` 条件，ALI 启动时
-  对三者各报一次 `Unable to locate destination for GLM neoforge:add_table`，因此查询重铸石时只能看到模组自己的 `Reforge Stone Loot Chests` 表。
-- 修复：三个修改器的条件改为 `minecraft:any_of`，第一项仍是原来的 `simpleflightring:chest_loot`（戒指 / 定向石带 `require_diamond: true`），
-  再并上显式的 `neoforge:loot_table_id` 列表：普通重铸石列 **50** 个外部箱子表（原版 + Apotheosis），戒指与定向重铸石列其中 **29** 个可出
-  金 / 钻石 / 下界合金的高价值箱子表。运行时第一项 `chest_loot` 保留，匹配范围不变（包括列表之外的模组箱子）；列出的表本来就被
-  `chest_loot` 匹配，`any_of` 不会新增掉落；ALI 则能按显式表 ID 在对应箱子的查询页列出附加掉落。两版 6 个修改器 JSON 完全相同。
-- 验证：两版离线构建成功；26.1.2 开发服务端启动无数据包解析错误。RCON 抽样：`stronghold_library`（低价值）30 次只有普通重铸石
-  （2 个物品实体）、无戒指 / 定向石；`desert_pyramid`（高价值）前 120 次出 18 个普通重铸石实体与 4 枚飞行戒指（木 / 石 / 铁），
-  追加 160 次后累计 280 次：普通重铸石实体 35 个、定向重铸石 2 个。
+- 旧版 ALI 2.1.0 只会用静态 `neoforge:loot_table_id` 条件定位 `neoforge:add_table` 修改器，曾对我们的三个修改器报 3 次
+  `Unable to locate destination for GLM neoforge:add_table`；升级到 ALI 3.0.0 后改为动态探测 `simpleflightring:chest_loot` 条件，
+  该问题随新版一并解决，先前临时添加的显式箱表列表已移除（见顶部「适配 ALI 3.0.0」条目）。
 
 ### 「永恒灵魂火」效果图标换新为灵魂火蓝像素火焰
 

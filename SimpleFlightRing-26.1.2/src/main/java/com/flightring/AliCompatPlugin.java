@@ -1,22 +1,28 @@
 package com.flightring;
 
-import com.yanny.aci.api.RangeValue;
+import com.yanny.aci.api.NumberExpr;
 import com.yanny.aci.tooltip.TooltipBuilder;
 import com.yanny.ali.api.AliEntrypoint;
 import com.yanny.ali.api.IPlugin;
 import com.yanny.ali.api.IServerRegistry;
 import com.yanny.ali.api.IServerUtils;
+import com.yanny.ali.api.Prob;
 import java.util.Locale;
 
 /**
- * Optional Advanced Loot Info (ALI) integration, discovered by ALI through {@link AliEntrypoint}.
+ * Optional Advanced Loot Info (ALI) 3.x integration, discovered by ALI through {@link AliEntrypoint}.
  * <p>
- * Nothing else in this mod references this class and ALI itself is not a dependency, so the mod
- * runs unchanged when ALI is not installed (the class is never loaded).  When ALI is present it
- * registers readable tooltips for our custom loot conditions/functions and, importantly, tells
- * ALI how to apply {@link ConfigChanceCondition} and {@link ConfigStoneCountFunction} to its
- * probability/count calculations, so chest pages show the real drop percentages and stone counts
- * instead of only "rolls: 1" and auto-detected raw fields.
+ * Nothing else in this mod references this class and ALI itself is not a dependency, so the mod runs
+ * unchanged when ALI is not installed (the class is never loaded). When ALI is present it registers
+ * readable tooltips for our custom loot conditions/functions and tells ALI how to evaluate
+ * {@link ConfigChanceCondition} and {@link ConfigStoneCountFunction}:
+ * <ul>
+ *   <li>{@code registerConditionProbability}: ALI 3.x probes our {@code chest_loot} / {@code config_chance}
+ *       conditions per loot table dynamically (no hard-coded chest table list is needed), and this
+ *       callback supplies the configurable drop probability as a {@link Prob};</li>
+ *   <li>{@code registerCountModifier}: the reforge stone count range 1..5 is supplied as a
+ *       {@link NumberExpr} so ALI displays it on the item stack.</li>
+ * </ul>
  */
 @AliEntrypoint
 public final class AliCompatPlugin implements IPlugin {
@@ -34,12 +40,13 @@ public final class AliCompatPlugin implements IPlugin {
         registry.registerFunctionTooltip(RollAffixFunction.class, AliCompatPlugin::rollAffixTooltip);
         registry.registerFunctionTooltip(DirectedStoneFunction.class, AliCompatPlugin::directedStoneTooltip);
 
-        // Chance conditions multiply the pool/entry probability (e.g. 1.0 * 0.10 = 10%).
-        registry.registerChanceModifier(ConfigChanceCondition.class, (utils, condition, ranges) ->
-                ranges.modifyAllEntries(value -> value.multiply((float) FlightRingLootConfig.chanceForKey(condition.key()))));
+        // ALI 3.x: the chance condition's probability comes from the live global config value.
+        registry.registerConditionProbability(ConfigChanceCondition.class,
+                (utils, condition) -> Prob.chance(NumberExpr.constant(
+                        FlightRingLootConfig.chanceForKey(condition.key()))));
         // The stone-count function replaces the stack count with the configured min..max range.
-        registry.registerCountModifier(ConfigStoneCountFunction.class, (utils, function, ranges) ->
-                ranges.modifyAllEntries(value -> stoneCountRange()));
+        registry.registerCountModifier(ConfigStoneCountFunction.class,
+                (utils, function, count, tooltips) -> stoneCountExpr());
     }
 
     private static TooltipBuilder configChanceTooltip(IServerUtils utils, ConfigChanceCondition condition) {
@@ -82,10 +89,13 @@ public final class AliCompatPlugin implements IPlugin {
         return TooltipBuilder.keyOnly("simpleflightring.ali.function.directed_stone");
     }
 
-    private static RangeValue stoneCountRange() {
+    private static NumberExpr stoneCountExpr() {
         int min = Math.max(0, FlightRingLootConfig.REFORGE_STONE_MIN_COUNT.get());
         int max = Math.max(min, Math.max(0, FlightRingLootConfig.REFORGE_STONE_MAX_COUNT.get()));
-        return min == max ? new RangeValue((float) min) : new RangeValue((float) min, (float) max);
+        if (max <= 0) {
+            return NumberExpr.constant(0);
+        }
+        return min == max ? NumberExpr.constant(min) : NumberExpr.uniformInt(min, max);
     }
 
     private static String percent(double chance) {
