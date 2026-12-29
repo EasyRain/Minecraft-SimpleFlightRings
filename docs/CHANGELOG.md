@@ -4,6 +4,16 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 修复 · 旧版 ALI 安全降级，不再因插件 API 不匹配影响游戏
+
+- `AliCompatPlugin` 入口只用各版 ALI 共有的接口，先用反射探测 ALI 3.0.0 才有的 `Prob` / `registerConditionProbability` 等 API；
+  3.x 的提示/概率注册代码拆到单独的 `AliCompatV3` 类，只有确认新版 API 存在时才加载；检测到旧版 ALI 2.x 时记录一行 info 并直接跳过增强注册。
+- 注册调用外层加 `catch (Throwable)` 兜底：旧版 ALI、未来接口变动或其它异常都不会抛到 ALI/模组加载流程，模组本体与掉落行为不受影响。
+- 旧版 ALI 下仅失去增强的概率 / 中文提示显示（旧 26.1.2 ALI 2.1.0 也不会列出箱子注入掉落），不会报错或崩游戏。
+- 验证：26.1.2 + 旧 ALI 2.1.0、1.21.1 + 旧 ALI 2.4.0 开发服务端均正常 `Done`，日志输出
+  `[FlightRing] Advanced Loot Info 3.0.0+ not detected - optional ALI tooltips skipped`，无 `NoSuchMethodError` / 类缺失；
+  26.1.2 + ALI 3.0.0 正常输出 `Advanced Loot Info 3.x tooltips and probability integration registered`。
+
 ### 适配 · Advanced Loot Info 3.0.0：箱子作用范围改为 ALI 动态解析（免维护箱表清单）
 
 - ALI 3.0.0 起（ACI 1.7.0）改为逐张战利品表探测自定义条件（探测前会设置 queried loot table id），不再要求修改器枚举 `neoforge:loot_table_id`。
@@ -15,7 +25,7 @@
   条件 / 函数可读提示与中英语言词条不变。
 - 编译依赖（`libs/`，`compileOnly`，不会打进模组 jar）同步为两版 ALI **3.0.0** + ACI **1.7.0**；旧 ALI 2.x 插件 API 已不适用，可选集成需 ALI 3.0.0+。
 - 验证：两版离线构建成功；两版开发服务端挂 ALI 3.0.0 启动，日志均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
-  均无 `com.flightring.*` 缺失提示或 GLM 相关警告。
+  均无 `com.flightring.*` 缺失提示或 GLM 相关警告。旧版 ALI 2.x 则按上一条自动跳过增强注册（不影响游戏）。
 
 ### 修复 · 宝箱掉落的普通戒指也随机耐久
 
