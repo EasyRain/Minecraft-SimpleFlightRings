@@ -4,6 +4,19 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 修复 · 26.1.2 Advanced Loot Info 看不到箱子里的重铸石 / 定向重铸石 / 戒指
+
+- 问题：26.1.2 的 Advanced Loot Info（2.1.0）只会根据 `neoforge:loot_table_id` 条件判断 `neoforge:add_table` 全局修改器作用于哪些箱子；
+  我们的三个修改器（`reforge_stone_loot` / `ring_loot` / `directed_stone_loot`）只用了自定义 `simpleflightring:chest_loot` 条件，ALI 启动时
+  对三者各报一次 `Unable to locate destination for GLM neoforge:add_table`，因此查询重铸石时只能看到模组自己的 `Reforge Stone Loot Chests` 表。
+- 修复：三个修改器的条件改为 `minecraft:any_of`，第一项仍是原来的 `simpleflightring:chest_loot`（戒指 / 定向石带 `require_diamond: true`），
+  再并上显式的 `neoforge:loot_table_id` 列表：普通重铸石列 **50** 个外部箱子表（原版 + Apotheosis），戒指与定向重铸石列其中 **29** 个可出
+  金 / 钻石 / 下界合金的高价值箱子表。运行时第一项 `chest_loot` 保留，匹配范围不变（包括列表之外的模组箱子）；列出的表本来就被
+  `chest_loot` 匹配，`any_of` 不会新增掉落；ALI 则能按显式表 ID 在对应箱子的查询页列出附加掉落。两版 6 个修改器 JSON 完全相同。
+- 验证：两版离线构建成功；26.1.2 开发服务端启动无数据包解析错误。RCON 抽样：`stronghold_library`（低价值）30 次只有普通重铸石
+  （2 个物品实体）、无戒指 / 定向石；`desert_pyramid`（高价值）前 120 次出 18 个普通重铸石实体与 4 枚飞行戒指（木 / 石 / 铁），
+  追加 160 次后累计 280 次：普通重铸石实体 35 个、定向重铸石 2 个。
+
 ### 「永恒灵魂火」效果图标换新为灵魂火蓝像素火焰
 
 - `eternal_soul_fire.png` 不再套用原版 `soul_fire_0.png` 的 32 帧方块动画面片，改为按用户提供的像素火焰参考图重新取块重采样的 **静态** 像素图标：
