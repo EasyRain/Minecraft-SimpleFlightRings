@@ -71,7 +71,10 @@ public final class HushedHandler {
             if (player == mob.getTarget()) {
                 mob.setTarget(null);
             }
-            if (mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == player) {
+            // Plain goal-AI mobs have a Brain that never registered ATTACK_TARGET: getMemory() would
+            // throw "Unregistered memory fetched", whereas getMemoryInternal() returns null for it.
+            var brainTarget = mob.getBrain().getMemoryInternal(MemoryModuleType.ATTACK_TARGET);
+            if (brainTarget != null && brainTarget.orElse(null) == player) {
                 mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             }
         }
