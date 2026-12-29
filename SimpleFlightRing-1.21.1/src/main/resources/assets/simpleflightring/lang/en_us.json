@@ -336,5 +336,21 @@
   "simpleflightring.config.loot.directedStoneChance": "Directed Stone Chance",
   "simpleflightring.config.loot.directedStoneChance.tooltip": "Chance for a valuable chest (containing gold, diamond or netherite loot) to also drop a directed reforge stone. 0.01 is 1%.",
   "simpleflightring.config.loot.ringLootChance": "Flight Ring Chance",
-  "simpleflightring.config.loot.ringLootChance.tooltip": "Chance for a valuable chest to also drop a flight ring (about 1 in 5 rolled rings has an affix). 0.05 is 5%."
+  "simpleflightring.config.loot.ringLootChance.tooltip": "Chance for a valuable chest to also drop a flight ring. Set affix ring chance below to control affixed rings. 0.05 is 5%.",
+  "simpleflightring.config.loot.reforgeStoneMinCount": "Min Reforge Stones Per Drop",
+  "simpleflightring.config.loot.reforgeStoneMinCount.tooltip": "Minimum number of reforge stones dropped when the stone drop triggers (default 1). Set equal to max for a fixed amount.",
+  "simpleflightring.config.loot.reforgeStoneMaxCount": "Max Reforge Stones Per Drop",
+  "simpleflightring.config.loot.reforgeStoneMaxCount.tooltip": "Maximum number of reforge stones dropped when the stone drop triggers (default 5). Clamped up to minimum if smaller; min = max = 0 drops none.",
+  "simpleflightring.config.loot.affixRingChance": "Affixed Ring Ratio",
+  "simpleflightring.config.loot.affixRingChance.tooltip": "Fraction of flight rings dropped by our loot tables that come with a random affix (0 to 1). 1 = 100% affixed, 0 = all plain. Default 0.2 (20%).",
+  "simpleflightring.config.loot.reforgeRarityCommon": "Reforge Weight: Common",
+  "simpleflightring.config.loot.reforgeRarityCommon.tooltip": "Relative weight of the Common rarity when reforging at an anvil or reforge hammer. Weights are normalized by their sum; 0 excludes this rarity (all-zero falls back to Common). Default weights: 57 / 25 / 10 / 5 / 2.",
+  "simpleflightring.config.loot.reforgeRarityRare": "Reforge Weight: Rare",
+  "simpleflightring.config.loot.reforgeRarityRare.tooltip": "Relative weight of the Rare rarity when reforging (default 25). Normalized by the sum of all five weights; 0 excludes it.",
+  "simpleflightring.config.loot.reforgeRarityEpic": "Reforge Weight: Epic",
+  "simpleflightring.config.loot.reforgeRarityEpic.tooltip": "Relative weight of the Epic rarity when reforging (default 10). Normalized by the sum of all five weights; 0 excludes it.",
+  "simpleflightring.config.loot.reforgeRarityLegendary": "Reforge Weight: Legendary",
+  "simpleflightring.config.loot.reforgeRarityLegendary.tooltip": "Relative weight of the Legendary rarity when reforging (default 5). Normalized by the sum of all five weights; 0 excludes it.",
+  "simpleflightring.config.loot.reforgeRaritySacred": "Reforge Weight: Sacred",
+  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "Relative weight of the Sacred rarity when reforging (default 2). Normalized by the sum of all five weights; 0 excludes it. Prefix-only reforges keep the existing rarity and do not roll these."
 }

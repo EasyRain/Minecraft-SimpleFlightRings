@@ -7,9 +7,11 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 /**
- * Rolls a random affix onto a ring taken from a structure chest and randomises its durability.
+ * Rolls a random affix onto a ring taken from a structure chest and randomises its durability, with a
+ * configurable chance ({@code affixRingChance} in the global loot config, default 20%) of actually getting
+ * an affix. Stacks that fail the chance check stay plain rings at full durability.
  * <p>
- * The prefix is uniform over the 13 entries; the rarity uses the <b>chest</b> weights, so it is capped at
+ * The prefix is uniform over all entries; the rarity uses the <b>chest</b> weights, so it is capped at
  * {@code LEGENDARY} ({@code SACRED} can only be rolled at an anvil). Durability lands anywhere from "almost
  * broken" to full - {@code damage in [0, maxDamage - 1]} - which is what makes a good find worth repairing
  * and keeps a plain max-durability roll possible. Rings with the {@code INDESTRUCTIBLE} component are left
@@ -36,6 +38,12 @@ public final class RollAffixFunction implements LootItemFunction {
             return stack;
         }
         RandomSource random = lootContext.getRandom();
+        double affixChance = FlightRingLootConfig.AFFIX_RING_CHANCE.get();
+        boolean withAffix = affixChance >= 1.0D
+                || (affixChance > 0.0D && random.nextFloat() < affixChance);
+        if (!withAffix) {
+            return stack; // plain ring at full durability, same as non-affix entries before
+        }
         RingAffix.Prefix[] prefixes = RingAffix.Prefix.values();
         RingAffix.Prefix prefix = prefixes[random.nextInt(prefixes.length)];
         RingAffix.Rarity rarity = RingAffix.rollRarity(random, false);

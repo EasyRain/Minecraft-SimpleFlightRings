@@ -26,4 +26,8 @@ public class ModLootFunctions {
     /** Hands out this world's single directed reforge stone (see {@link DirectedStoneFunction}). */
     public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<DirectedStoneFunction>> DIRECTED_STONE =
             LOOT_FUNCTIONS.register("directed_stone", () -> DirectedStoneFunction.CODEC);
+
+    /** Sets reforge stone stack size from the global min/max count config ({@link ConfigStoneCountFunction}). */
+    public static final DeferredHolder<MapCodec<? extends LootItemFunction>, MapCodec<ConfigStoneCountFunction>> CONFIG_STONE_COUNT =
+            LOOT_FUNCTIONS.register("config_stone_count", () -> ConfigStoneCountFunction.CODEC);
 }

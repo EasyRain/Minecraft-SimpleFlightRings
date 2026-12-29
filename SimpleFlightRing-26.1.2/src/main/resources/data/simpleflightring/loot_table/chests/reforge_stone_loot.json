@@ -15,12 +15,7 @@
           "name": "simpleflightring:reforge_stone",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1.0,
-                "max": 5.0
-              }
+              "function": "simpleflightring:config_stone_count"
             }
           ]
         }

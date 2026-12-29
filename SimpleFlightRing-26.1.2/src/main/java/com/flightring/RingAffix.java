@@ -467,9 +467,29 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
 
     /**
      * Weighted rarity pick. {@code allowSacred} {@code false} gives the chest distribution, which is capped at
-     * {@link Rarity#LEGENDARY} (SACRED's chest weight is 0, so it simply never comes up).
+     * {@link Rarity#LEGENDARY} (SACRED's chest weight is 0, so it simply never comes up). When {@code allowSacred}
+     * is {@code true} (reforging via anvil or reforge hammer) the weights come from the global loot config's
+     * five {@code reforgeRarity*} entries (defaults 57/25/10/5/2, identical to the built-in anvil weights).
      */
     public static Rarity rollRarity(net.minecraft.util.RandomSource random, boolean allowSacred) {
+        if (allowSacred) {
+            int[] weights = FlightRingLootConfig.reforgeRarityWeights();
+            long total = 0;
+            for (int weight : weights) {
+                total += Math.max(0, weight);
+            }
+            if (total <= 0L) {
+                return Rarity.COMMON; // all weights set to 0: safe fallback to Common
+            }
+            long pick = (long) (random.nextDouble() * total);
+            for (int i = 0; i < weights.length && i < Rarity.values().length; i++) {
+                pick -= Math.max(0, weights[i]);
+                if (pick < 0L) {
+                    return Rarity.values()[i];
+                }
+            }
+            return Rarity.COMMON;
+        }
         int total = 0;
         for (Rarity rarity : Rarity.values()) {
             total += allowSacred ? rarity.anvilWeight() : rarity.chestWeight();

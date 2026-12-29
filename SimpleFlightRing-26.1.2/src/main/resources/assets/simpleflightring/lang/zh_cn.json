@@ -336,5 +336,21 @@
   "simpleflightring.config.loot.directedStoneChance": "定向重铸石掉落概率",
   "simpleflightring.config.loot.directedStoneChance.tooltip": "高价值箱子（战利品含金锭/钻石/下界合金类物品）额外开出定向重铸石的概率。0.01 表示 1%。",
   "simpleflightring.config.loot.ringLootChance": "飞行戒指掉落概率",
-  "simpleflightring.config.loot.ringLootChance.tooltip": "高价值箱子额外掉落一枚飞行戒指的概率（掉出的戒指中约 1/5 带随机词缀）。0.05 表示 5%。"
+  "simpleflightring.config.loot.ringLootChance.tooltip": "高价值箱子额外掉落一枚飞行戒指的概率（掉出的戒指中约 1/5 带随机词缀）。0.05 表示 5%。",
+  "simpleflightring.config.loot.reforgeStoneMinCount": "重铸石最少掉落数量",
+  "simpleflightring.config.loot.reforgeStoneMinCount.tooltip": "重铸石掉落触发时，最少掉落的个数（默认 1）。与「最多数量」设为相同数值即固定掉落该数量。",
+  "simpleflightring.config.loot.reforgeStoneMaxCount": "重铸石最多掉落数量",
+  "simpleflightring.config.loot.reforgeStoneMaxCount.tooltip": "重铸石掉落触发时，最多掉落的个数（默认 5）。若小于最少数量则按最少数量算；最少与最多都为 0 时不掉落。",
+  "simpleflightring.config.loot.affixRingChance": "戒指带词缀比例",
+  "simpleflightring.config.loot.affixRingChance.tooltip": "通过本 mod 战利品掉落（ring_loot）的飞行戒指中，附带随机词缀的比例（0~1）。1 表示 100% 带词缀，0 表示全部普通戒指。默认 0.2（20%）。",
+  "simpleflightring.config.loot.reforgeRarityCommon": "重铸品质权重：普通",
+  "simpleflightring.config.loot.reforgeRarityCommon.tooltip": "铁砧与重铸锤重掷词缀时「普通」品质的相对权重。各项权重按总和归一化，设为 0 则该品质永远不会出现；5 项全为 0 时保底普通。默认权重 57 / 25 / 10 / 5 / 2。",
+  "simpleflightring.config.loot.reforgeRarityRare": "重铸品质权重：稀有",
+  "simpleflightring.config.loot.reforgeRarityRare.tooltip": "铁砧与重铸锤重掷词缀时「稀有」品质的相对权重（默认 25）。按 5 项总和归一化，0 表示不出现。",
+  "simpleflightring.config.loot.reforgeRarityEpic": "重铸品质权重：史诗",
+  "simpleflightring.config.loot.reforgeRarityEpic.tooltip": "铁砧与重铸锤重掷词缀时「史诗」品质的相对权重（默认 10）。按 5 项总和归一化，0 表示不出现。",
+  "simpleflightring.config.loot.reforgeRarityLegendary": "重铸品质权重：传说",
+  "simpleflightring.config.loot.reforgeRarityLegendary.tooltip": "铁砧与重铸锤重掷词缀时「传说」品质的相对权重（默认 5）。按 5 项总和归一化，0 表示不出现。",
+  "simpleflightring.config.loot.reforgeRaritySacred": "重铸品质权重：神圣",
+  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "铁砧与重铸锤重掷词缀时「神圣」品质的相对权重（默认 2）。按 5 项总和归一化，0 表示不出现。只重掷前缀（定向石保留品质）时不掷品质。"
 }
