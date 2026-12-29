@@ -1,4 +1,4 @@
-# 简易飞行戒指 Simple Flight Ring
+# 简易飞行戒指 Simple Flight Rings
 
 一个面向 **Minecraft 1.21.1 / NeoForge** 的小型 MOD，添加 6 种材质的飞行戒指：
 木 → 石 → 铁 → 金 → 钻石 → 下界合金。
@@ -428,7 +428,7 @@ S P S     R = 已充能的损坏末影戒指
 
 1. 安装 [NeoForge 21.1.x](https://neoforged.net/)（需 21.1.228 或更高）。
 2. 安装 **[Curios API 9.5.1+1.21.1](https://modrinth.com/mod/curios)（必需依赖，没有它游戏无法启动）**。
-3. 将 `build/libs/simpleflightring-1.3.2-1.21.1.jar` 放入 `mods` 文件夹。
+3. 将 `build/libs/simpleflightrings-<版本>-1.21.1.jar` 放入 `mods` 文件夹。
 4. （可选）安装 [Sophisticated Backpacks](https://modrinth.com/mod/sophisticated-backpacks)
    及其前置 [Sophisticated Core](https://modrinth.com/mod/sophisticated-core)，戒指放在精妙背包内也能生效。
 5. （可选）安装 [Allthemodium](https://modrinth.com/mod/allthemodium) 以获得三枚联动戒指与「魔能增幅」附魔。
@@ -442,7 +442,7 @@ S P S     R = 已充能的损坏末影戒指
 gradlew.bat build
 ```
 
-产物位于 `build/libs/simpleflightring-1.3.2-1.21.1.jar`。
+产物位于 `build/libs/simpleflightrings-<版本>-1.21.1.jar`。
 
 开发环境运行（含 Curios，来自本地 `libs/` 目录的 jar）：
 

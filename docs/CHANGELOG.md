@@ -1,8 +1,10 @@
 # 更新日志 Changelog
 
-## 未发布（1.4.0 之后）
+## 1.5.0
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
+
+> 版本与命名：jar 文件名采用复数前缀 `simpleflightrings-1.5.0-<游戏版本>.jar`（CurseForge 项目名 **Simple Flight Rings**）；mod id 仍为 `simpleflightring`，存档与数据不受影响。
 
 ### 修复 · 旧版 ALI 安全降级，不再因插件 API 不匹配影响游戏
 
