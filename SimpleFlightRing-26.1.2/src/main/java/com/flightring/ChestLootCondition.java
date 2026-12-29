@@ -7,8 +7,9 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
- * {@code simpleflightring:chest_loot}: matches any chest loot table, or with {@code require_diamond: true}
- * only valuable chests (gold / diamond / netherite materials and their equipment, see {@link LootTableRules}).
+ * {@code simpleflightring:chest_loot}: matches chest/barrel loot tables ({@code chests/...}, excluding
+ * vault/spawner reward tables), or with {@code require_diamond: true} only valuable chests (gold / diamond /
+ * netherite materials and their equipment, see {@link LootTableRules}). Never matches block drops.
  */
 public final class ChestLootCondition implements LootItemCondition {
 

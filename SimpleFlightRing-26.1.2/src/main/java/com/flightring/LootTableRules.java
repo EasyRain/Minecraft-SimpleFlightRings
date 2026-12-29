@@ -20,14 +20,14 @@ import net.minecraft.world.level.storage.loot.entries.CompositeEntryBase;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 /**
  * Shared rules for the global chest loot modifiers ({@code simpleflightring:chest_loot}).
  *
- * <p>A loot table counts as a chest when either its id has a {@code chest} / {@code chests} path segment
- * (the same path convention Apotheosis uses, including modded tables whose JSON type is not
- * {@code minecraft:chest}) or it is declared with the chest loot context type.
+ * <p>A loot table counts as a chest/barrel loot table when its path starts with {@code chests/} (including
+ * modded namespaces whose JSON type is not {@code minecraft:chest}), excluding vault/trial-spawner reward
+ * tables ({@code chests/trial_chambers/reward*}) and spawner tables under {@code chests/spawner*}. Block
+ * drop tables ({@code blocks/chest}) never qualify, so breaking a placed chest cannot drop stones.
  *
  * <p>A chest is "valuable" when its loot table can produce one of the valuable vanilla items: gold ingots /
  * gold blocks / golden apples, diamonds / diamond blocks, netherite (ingot, scrap, block) or equipment made
@@ -58,30 +58,34 @@ public final class LootTableRules {
     private LootTableRules() {
     }
 
-    /** True for requirement {@code false}: any chest. True for {@code true}: a chest with valuable gold/diamond/netherite loot. */
+    /** True for requirement {@code false}: any chest/barrel loot table. True: a valuable one with gold/diamond/netherite loot. */
     public static boolean matches(LootContext context, boolean requireDiamond) {
         Identifier id = context.getQueriedLootTableId();
-        if (id == null) {
+        if (id == null || !isChestLootPath(id.getPath())) {
             return false;
         }
-        LootTable table = resolve(context, id);
-        if (!isChest(id, table) || table == null) {
-            return !requireDiamond && isChest(id, table);
+        if (!requireDiamond) {
+            return true;
         }
-        return !requireDiamond || canDropDiamond(table, context,
+        LootTable table = resolve(context, id);
+        return table != null && canDropDiamond(table, context,
                 Collections.newSetFromMap(new IdentityHashMap<>()));
     }
 
-    private static boolean isChest(Identifier id, LootTable table) {
-        if (table != null && table.getParamSet() == LootContextParamSets.CHEST) {
-            return true;
+    /**
+     * Only chest/barrel loot tables qualify: the table path starts with {@code chests/} (used by structure
+     * chest and barrel loot tables, including modded namespaces). Block drop tables such as
+     * {@code blocks/chest} (mining a placed chest) never match, and non-chest tables that declare JSON
+     * {@code type: minecraft:chest} ({@code spawners/}, {@code dispensers/}, ...) are excluded too.
+     * Two families under {@code chests/} are denied explicitly: {@code chests/trial_chambers/reward*}
+     * (vaults and trial spawners) and {@code chests/spawner*} (Apotheosis spawner loot tables).
+     */
+    private static boolean isChestLootPath(String path) {
+        if (!path.startsWith("chests/")) {
+            return false;
         }
-        for (String segment : id.getPath().split("/")) {
-            if (segment.equals("chest") || segment.equals("chests")) {
-                return true;
-            }
-        }
-        return false;
+        return !path.startsWith("chests/trial_chambers/reward")
+                && !path.startsWith("chests/spawner");
     }
 
     private static LootTable resolve(LootContext context, Identifier id) {

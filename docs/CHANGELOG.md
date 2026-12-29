@@ -4,6 +4,20 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 修复 · 重铸石 / 定向重铸石 / 飞行戒指的箱子战利品触发范围
+
+- 修复 `chest_loot` 条件误判导致重铸石出现在不该出现的地方（经 Advanced Loot Info 查出）：
+  - **挖掘放置的箱子反复刷重铸石**：`blocks/chest` 方块掉落表的路径段叫 `chest` 被误判为箱子战利品，
+    反复放下再挖箱子可无限刷 10% 的 1~5 个重铸石。
+  - **神话刷怪笼掉落**：Apotheosis 刷怪笼表命名为 `apotheosis:chests/spawner_brutal`、`chests/spawner_swarm`，
+    路径段恰为 `chests` 被误命中。
+  - **试炼宝库（含不祥宝库）与试炼刷怪笼奖励**：宝库/刷怪笼读取的 `chests/trial_chambers/reward*` 奖励表
+    JSON 声明为 `type: minecraft:chest`，被表参数集或 `chests` 路径段误判（顺带连试炼宝库的 5% 普通飞行戒指掉落也一并修复）。
+- 新规则：仅当战利品表路径以 **`chests/` 开头**（原版与模组的箱子、桶战利品表），且不属于
+  `chests/trial_chambers/reward*`（宝库/试炼刷怪笼奖励）或 `chests/spawner*`（神话刷怪笼）时才判定。
+  适用于重铸石、定向重铸石与高价值箱子的 5% 飞行戒指掉落。现有 `chests/` 下的试炼密室箱子/桶表
+  （`corridor`、`entrance`、`intersection`、`intersection_barrel`、`supply` 等）不受影响。
+
 ### 重铸锤界面细节优化
 
 - 「重铸」按钮改为仅在条件全部满足时亮起：放入飞行戒指 + 重铸石，且玩家等级 ≥ 10（创造模式不限等级）；
