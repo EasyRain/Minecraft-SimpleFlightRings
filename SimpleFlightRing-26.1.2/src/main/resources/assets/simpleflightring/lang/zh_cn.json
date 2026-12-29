@@ -364,6 +364,6 @@
   "simpleflightring.ali.chest_loot.valuable": "高价值箱子（可出金 / 钻石 / 下界合金）",
   "simpleflightring.ali.function.stone_count": "重铸石数量：%s",
   "simpleflightring.ali.function.stone_count.none": "不掉落",
-  "simpleflightring.ali.function.roll_affix": "带词缀概率：%s（否则为满耐久普通戒指）",
+  "simpleflightring.ali.function.roll_affix": "带词缀概率：%s（无论是否带词缀，耐久均随机）",
   "simpleflightring.ali.function.directed_stone": "随机定向重铸石：重掷词缀或重掷稀有度"
 }

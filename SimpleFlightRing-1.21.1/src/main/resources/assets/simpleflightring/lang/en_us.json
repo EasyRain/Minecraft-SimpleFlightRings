@@ -364,6 +364,6 @@
   "simpleflightring.ali.chest_loot.valuable": "valuable chests (gold / diamond / netherite loot)",
   "simpleflightring.ali.function.stone_count": "Reforge stone count: %s",
   "simpleflightring.ali.function.stone_count.none": "none",
-  "simpleflightring.ali.function.roll_affix": "Affix chance: %s (otherwise a plain full-durability ring)",
+  "simpleflightring.ali.function.roll_affix": "Affix chance: %s (durability is randomized for every dropped ring)",
   "simpleflightring.ali.function.directed_stone": "Random directed reforge stone: reroll affixes or reroll rarity"
 }

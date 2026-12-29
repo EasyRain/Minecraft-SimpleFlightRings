@@ -4,6 +4,13 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 修复 · 宝箱掉落的普通戒指也随机耐久
+
+- 修正 `simpleflightring:roll_affix`：此前未抽中词缀（`affixRingChance` 未命中）会提前返回，普通戒指因此保持满耐久；
+  现在耐久随机独立于词缀判定，**所有**从宝箱掉落的飞行戒指（带词缀或普通）都会掷 `damage ∈ [0, maxDamage - 1]`，
+  普通戒指只是不带词缀/品质组件而不再固定满耐久；不朽（`INDESTRUCTIBLE`）戒指仍不随机伤害。
+- 同步 ALI 函数提示（「带词缀概率：20%（无论是否带词缀，耐久均随机）」及英文对应文案）与文档描述。
+
 ### 改进 · Advanced Loot Info 显示掉落概率、数量与可读提示（ALI 可选兼容插件）
 
 - 新增可选 ALI 插件 `com.flightring.AliCompatPlugin`（标注 `@AliEntrypoint`，两版各一份）：ALI 启动时自动扫描并加载；
@@ -15,7 +22,7 @@
 - 补齐条件 / 函数可读提示（两版中英文 lang 各加 11 个 `simpleflightring.ali.*` 键）：
   - `config_chance` 显示当前概率与对应配置项（重铸石掉落概率 / 定向重铸石掉落概率 / 飞行戒指掉落概率）；
   - `chest_loot` 显示「任意箱子（含桶）」或「高价值箱子（可出金 / 钻石 / 下界合金）」（`ChestLootCondition` 新增 `requireDiamond()` getter 供插件读取）；
-  - `config_stone_count` 显示数量区间（如 `1~5`；都为 0 时显示「不掉落」）；`roll_affix` 显示带词缀概率（默认 20%，其余为满耐久普通戒指）；
+  - `config_stone_count` 显示数量区间（如 `1~5`；都为 0 时显示「不掉落」）；`roll_affix` 显示带词缀概率（默认 20%，所有掉落戒指耐久随机）；
     `directed_stone` 显示「随机定向重铸石：重掷词缀或重掷稀有度」。
 - 编译依赖（`libs/` 本地 jar，`compileOnly`，不会打进模组 jar）：1.21.1 用 ALI 2.4.0 + ACI 1.4.0；26.1.2 用 ALI 2.1.0 + ACI 1.1.0。
 - 验证：两版离线构建成功；开发服务端挂 ALI 启动，两版日志均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
@@ -56,8 +63,8 @@
   - **重铸石数量区间**：`reforgeStoneMinCount`（最少，默认 `1`）与 `reforgeStoneMaxCount`（最多，默认 `5`），范围 `0`~`64`。
     由新掉落函数 `simpleflightring:config_stone_count` 在区间内取随机整数写入数量；两者相等为固定数量，都为 `0` 时不掉落。
   - **词缀戒指比例**：`affixRingChance`（默认 `0.2`，范围 `0`~`1`，`1` 即 100% 带词缀，`0` 全为普通戒指）。
-    `ring_loot` 池子改为 8 种戒指等权抽取并统一挂 `roll_affix` 函数；函数按该比例决定是否附词缀（词缀品质仍走宝箱品质权重，
-    未抽中词缀时保持满耐久普通戒指）。默认 `0.2` 下与原先「8 种普通权重 4 + 8 种词缀权重 1」的分布完全等价。
+    `ring_loot` 池子改为 8 种戒指等权抽取并统一挂 `roll_affix` 函数；函数按该比例决定是否附词缀（词缀品质仍走宝箱品质权重），
+    无论是否带词缀都会随机耐久。默认 `0.2` 下与原先「8 种普通权重 4 + 8 种词缀权重 1」的分布完全等价。
   - **重铸各品质概率（权重）**：`reforgeRarityCommon` / `Rare` / `Epic` / `Legendary` / `Sacred`（默认 `57 / 25 / 10 / 5 / 2`，
     与原铁砧内置权重一致）。重掷品质（铁砧普通石、重铸锤普通石、铁砧/重铸锤稀有度定向石）统一走
     `RingAffix.rollRarity` 的配置权重分支，按 5 项总和归一化；权重为 `0` 的品质永不出现，全 `0` 保底普通；
