@@ -24,6 +24,11 @@ public final class ChestLootCondition implements LootItemCondition {
         this.requireDiamond = requireDiamond;
     }
 
+    /** Whether this condition only accepts valuable chests (gold / diamond / netherite loot). */
+    public boolean requireDiamond() {
+        return requireDiamond;
+    }
+
     @Override
     public LootItemConditionType getType() {
         return ModLootConditions.CHEST_LOOT.get();

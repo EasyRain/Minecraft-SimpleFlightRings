@@ -122,6 +122,11 @@ dependencies {
     compileOnly files("libs/sophisticatedcore-26.1.2-1.4.104.2314.jar")
     localRuntime files("libs/sophisticatedbackpacks-26.1.2-3.25.90.2106.jar")
     localRuntime files("libs/sophisticatedcore-26.1.2-1.4.104.2314.jar")
+
+    // Advanced Loot Info + Advanced Core Info - optional compile-only dependency.
+    // ALI itself discovers our @AliEntrypoint plugin; no ALI/ACI classes are bundled or required at runtime.
+    compileOnly files("libs/AdvancedLootInfo-neoforge-26.1.2-2.1.0.jar")
+    compileOnly files("libs/AdvancedCoreInfo-neoforge-26.1.2-1.1.0.jar")
 }
 
 tasks.named('jar', Jar).configure {

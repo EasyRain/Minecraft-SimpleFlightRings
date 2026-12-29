@@ -354,5 +354,16 @@
   "simpleflightring.config.loot.reforgeRarityLegendary": "重铸品质权重：传说",
   "simpleflightring.config.loot.reforgeRarityLegendary.tooltip": "铁砧与重铸锤重掷词缀时「传说」品质的相对权重（默认 5）。按 5 项总和归一化，0 表示不出现。",
   "simpleflightring.config.loot.reforgeRaritySacred": "重铸品质权重：神圣",
-  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "铁砧与重铸锤重掷词缀时「神圣」品质的相对权重（默认 2）。按 5 项总和归一化，0 表示不出现。只重掷前缀（定向石保留品质）时不掷品质。"
+  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "铁砧与重铸锤重掷词缀时「神圣」品质的相对权重（默认 2）。按 5 项总和归一化，0 表示不出现。只重掷前缀（定向石保留品质）时不掷品质。",
+  "simpleflightring.ali.condition.config_chance": "配置概率：%s（%s）",
+  "simpleflightring.ali.key.reforge_stone": "重铸石掉落概率",
+  "simpleflightring.ali.key.directed_stone": "定向重铸石掉落概率",
+  "simpleflightring.ali.key.ring_loot": "飞行戒指掉落概率",
+  "simpleflightring.ali.condition.chest_loot": "箱子范围：%s",
+  "simpleflightring.ali.chest_loot.any": "任意箱子（含桶）",
+  "simpleflightring.ali.chest_loot.valuable": "高价值箱子（可出金 / 钻石 / 下界合金）",
+  "simpleflightring.ali.function.stone_count": "重铸石数量：%s",
+  "simpleflightring.ali.function.stone_count.none": "不掉落",
+  "simpleflightring.ali.function.roll_affix": "带词缀概率：%s（否则为满耐久普通戒指）",
+  "simpleflightring.ali.function.directed_stone": "随机定向重铸石：重掷词缀或重掷稀有度"
 }

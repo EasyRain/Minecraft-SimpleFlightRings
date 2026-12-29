@@ -354,5 +354,16 @@
   "simpleflightring.config.loot.reforgeRarityLegendary": "Reforge Weight: Legendary",
   "simpleflightring.config.loot.reforgeRarityLegendary.tooltip": "Relative weight of the Legendary rarity when reforging (default 5). Normalized by the sum of all five weights; 0 excludes it.",
   "simpleflightring.config.loot.reforgeRaritySacred": "Reforge Weight: Sacred",
-  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "Relative weight of the Sacred rarity when reforging (default 2). Normalized by the sum of all five weights; 0 excludes it. Prefix-only reforges keep the existing rarity and do not roll these."
+  "simpleflightring.config.loot.reforgeRaritySacred.tooltip": "Relative weight of the Sacred rarity when reforging (default 2). Normalized by the sum of all five weights; 0 excludes it. Prefix-only reforges keep the existing rarity and do not roll these.",
+  "simpleflightring.ali.condition.config_chance": "Config chance: %s (%s)",
+  "simpleflightring.ali.key.reforge_stone": "reforge stone drop chance",
+  "simpleflightring.ali.key.directed_stone": "directed stone drop chance",
+  "simpleflightring.ali.key.ring_loot": "flight ring drop chance",
+  "simpleflightring.ali.condition.chest_loot": "Chest scope: %s",
+  "simpleflightring.ali.chest_loot.any": "any chest loot (incl. barrels)",
+  "simpleflightring.ali.chest_loot.valuable": "valuable chests (gold / diamond / netherite loot)",
+  "simpleflightring.ali.function.stone_count": "Reforge stone count: %s",
+  "simpleflightring.ali.function.stone_count.none": "none",
+  "simpleflightring.ali.function.roll_affix": "Affix chance: %s (otherwise a plain full-durability ring)",
+  "simpleflightring.ali.function.directed_stone": "Random directed reforge stone: reroll affixes or reroll rarity"
 }

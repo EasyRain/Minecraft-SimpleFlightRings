@@ -4,6 +4,24 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 改进 · Advanced Loot Info 显示掉落概率、数量与可读提示（ALI 可选兼容插件）
+
+- 新增可选 ALI 插件 `com.flightring.AliCompatPlugin`（标注 `@AliEntrypoint`，两版各一份）：ALI 启动时自动扫描并加载；
+  未安装 ALI 时它不会被本模组任何代码引用或加载，模组不增加运行依赖（两版 jar 均未打包 ALI / ACI 类）。
+- 概率 / 数量接入 ALI 计算：
+  - 将 `simpleflightring:config_chance` 注册为 ALI 的概率修正器（`registerChanceModifier`）：ALI 换算池 / 条目概率时会乘以当前配置值，
+    掉落概率直接体现为 **10%**（重铸石）/ **5%**（飞行戒指）/ **1%**（定向重铸石），并随配置实时变化；
+  - 将 `simpleflightring:config_stone_count` 注册为 ALI 的数量修正器（`registerCountModifier`）：重铸石堆叠数量显示当前配置的区间（默认 **1~5**）。
+- 补齐条件 / 函数可读提示（两版中英文 lang 各加 11 个 `simpleflightring.ali.*` 键）：
+  - `config_chance` 显示当前概率与对应配置项（重铸石掉落概率 / 定向重铸石掉落概率 / 飞行戒指掉落概率）；
+  - `chest_loot` 显示「任意箱子（含桶）」或「高价值箱子（可出金 / 钻石 / 下界合金）」（`ChestLootCondition` 新增 `requireDiamond()` getter 供插件读取）；
+  - `config_stone_count` 显示数量区间（如 `1~5`；都为 0 时显示「不掉落」）；`roll_affix` 显示带词缀概率（默认 20%，其余为满耐久普通戒指）；
+    `directed_stone` 显示「随机定向重铸石：重掷词缀或重掷稀有度」。
+- 编译依赖（`libs/` 本地 jar，`compileOnly`，不会打进模组 jar）：1.21.1 用 ALI 2.4.0 + ACI 1.4.0；26.1.2 用 ALI 2.1.0 + ACI 1.1.0。
+- 验证：两版离线构建成功；开发服务端挂 ALI 启动，两版日志均出现 `Registered ALI plugin [simpleflightring] com.flightring.AliCompatPlugin`，
+  `Registered 4 chance modifiers` / `5 count modifiers`，且不再出现 `com.flightring.*` 的 `Missing condition/function tooltips` 警告；
+  26.1.2 不挂 ALI 启动也正常。实际游戏内界面由用户复测。
+
 ### 修复 · 26.1.2 Advanced Loot Info 看不到箱子里的重铸石 / 定向重铸石 / 戒指
 
 - 问题：26.1.2 的 Advanced Loot Info（2.1.0）只会根据 `neoforge:loot_table_id` 条件判断 `neoforge:add_table` 全局修改器作用于哪些箱子；
