@@ -4,7 +4,11 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
-### 配置页新增：重铸石数量、词缀戒指比例与重铸品质权重
+### 配置页新增：重铸石数量、词缀戒指比例、宝箱神圣开关与重铸品质权重
+
+- 新增 **宝箱神圣开关** `chestSacredAllowed`（`BooleanValue`，配置页显示为开关按钮，**默认关**）：关闭时宝箱词缀戒指最高只到
+  传说（`SACRED` 宝箱权重保持 0）；开启后 `RingAffix.rollRarity` 的宝箱分支让 `SACRED` 以其 `anvilWeight`（2）与宝箱权重
+  `57/25/10/5` 一起掷骰（约 2% 的宝箱词缀为神圣）。不影响重铸品质权重。
 
 - 在全局「战利品掉落概率」配置分区（`config/simpleflightring-common.toml` / 配置页 `Loot Probabilities`）新增 8 个选项，
   全部接入中英文独立标签与悬停说明，保存立即生效：

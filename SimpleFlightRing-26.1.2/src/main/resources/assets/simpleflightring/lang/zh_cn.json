@@ -343,6 +343,8 @@
   "simpleflightring.config.loot.reforgeStoneMaxCount.tooltip": "重铸石掉落触发时，最多掉落的个数（默认 5）。若小于最少数量则按最少数量算；最少与最多都为 0 时不掉落。",
   "simpleflightring.config.loot.affixRingChance": "戒指带词缀比例",
   "simpleflightring.config.loot.affixRingChance.tooltip": "通过本 mod 战利品掉落（ring_loot）的飞行戒指中，附带随机词缀的比例（0~1）。1 表示 100% 带词缀，0 表示全部普通戒指。默认 0.2（20%）。",
+  "simpleflightring.config.loot.chestSacredAllowed": "战利品箱允许出神圣品质",
+  "simpleflightring.config.loot.chestSacredAllowed.tooltip": "是否允许宝箱战利品掉落的带词缀戒指出现「神圣」品质。默认关（关时最高只到传说）。开启后神圣以相对权重 2 与宝箱权重 57/25/10/5 一起掷骰（约占宝箱词缀的 2%）；不影响铁砧/重铸锤重铸的品质权重。",
   "simpleflightring.config.loot.reforgeRarityCommon": "重铸品质权重：普通",
   "simpleflightring.config.loot.reforgeRarityCommon.tooltip": "铁砧与重铸锤重掷词缀时「普通」品质的相对权重。各项权重按总和归一化，设为 0 则该品质永远不会出现；5 项全为 0 时保底普通。默认权重 57 / 25 / 10 / 5 / 2。",
   "simpleflightring.config.loot.reforgeRarityRare": "重铸品质权重：稀有",

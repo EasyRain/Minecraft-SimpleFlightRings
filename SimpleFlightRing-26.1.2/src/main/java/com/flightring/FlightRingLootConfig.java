@@ -24,6 +24,8 @@ public class FlightRingLootConfig {
     public static final ModConfigSpec.DoubleValue RING_LOOT_CHANCE;
     /** Chance (0..1) that a flight ring dropped by ring_loot has a random affix. Default 0.2 (= 1 in 5). */
     public static final ModConfigSpec.DoubleValue AFFIX_RING_CHANCE;
+    /** Whether chest-dropped affix rings can roll SACRED rarity (default false = off, max Legendary). */
+    public static final ModConfigSpec.BooleanValue CHEST_SACRED_ALLOWED;
 
     /** Reforge rarity weights (Common, Rare, Epic, Legendary, Sacred); relative weights, 0 = never rolled. */
     public static final ModConfigSpec.IntValue REFORGE_RARITY_COMMON;
@@ -61,6 +63,10 @@ public class FlightRingLootConfig {
                 .translation("simpleflightring.config.loot.affixRingChance")
                 .comment("Fraction of flight rings dropped from chests by ring_loot that have a random affix. 1.0 = 100% affix rings, 0.0 = all plain rings. Default 0.2 (= 20%).")
                 .defineInRange("affixRingChance", 0.2D, 0.0D, 1.0D);
+        CHEST_SACRED_ALLOWED = builder
+                .translation("simpleflightring.config.loot.chestSacredAllowed")
+                .comment("Allow SACRED rarity on chest-dropped affix rings (default false = off). When enabled, Sacred rolls with weight 2 alongside chest weights 57/25/10/5 (about 2% of chest affixes).")
+                .define("chestSacredAllowed", false);
         REFORGE_RARITY_COMMON = rarity(builder, "reforgeRarityCommon", 57);
         REFORGE_RARITY_RARE = rarity(builder, "reforgeRarityRare", 25);
         REFORGE_RARITY_EPIC = rarity(builder, "reforgeRarityEpic", 10);

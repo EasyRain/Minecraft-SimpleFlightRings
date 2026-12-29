@@ -343,6 +343,8 @@
   "simpleflightring.config.loot.reforgeStoneMaxCount.tooltip": "Maximum number of reforge stones dropped when the stone drop triggers (default 5). Clamped up to minimum if smaller; min = max = 0 drops none.",
   "simpleflightring.config.loot.affixRingChance": "Affixed Ring Ratio",
   "simpleflightring.config.loot.affixRingChance.tooltip": "Fraction of flight rings dropped by our loot tables that come with a random affix (0 to 1). 1 = 100% affixed, 0 = all plain. Default 0.2 (20%).",
+  "simpleflightring.config.loot.chestSacredAllowed": "Allow Sacred in Chest Loot",
+  "simpleflightring.config.loot.chestSacredAllowed.tooltip": "Allow chest-dropped affix rings to roll Sacred rarity. Default OFF (chests cap at Legendary). When enabled, Sacred rolls with weight 2 alongside chest weights 57/25/10/5 (about 2% of chest affixes). Does not affect reforge weights.",
   "simpleflightring.config.loot.reforgeRarityCommon": "Reforge Weight: Common",
   "simpleflightring.config.loot.reforgeRarityCommon.tooltip": "Relative weight of the Common rarity when reforging at an anvil or reforge hammer. Weights are normalized by their sum; 0 excludes this rarity (all-zero falls back to Common). Default weights: 57 / 25 / 10 / 5 / 2.",
   "simpleflightring.config.loot.reforgeRarityRare": "Reforge Weight: Rare",
