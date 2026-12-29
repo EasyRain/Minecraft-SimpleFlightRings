@@ -4,12 +4,23 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 配置页改进：全局概率配置与中英语言词条分离
+
+- 概率配置从按世界生效、只能在进世界后修改的 `SERVER` 类型改为 **`COMMON` 全局配置**
+  （`config/simpleflightring-common.toml`）：所有单人世界共用一份设置，主菜单或游戏内配置页都能直接编辑保存，
+  保存立即对新开的宝箱生效。同时清理了测试实例里残留的废弃空岛配置 `simpleflightring-common.toml` 与旧版
+  `simpleflightring-server.toml`。
+- 为 NeoForge 配置界面补齐了 `zh_cn.json` / `en_us.json` 语言键（分区名、分区按钮文字、每个配置项标签与 `.tooltip` 提示、
+  顶层配置按钮与窗口标题）：界面不再显示 `simpleflightring.configuration...` 原始键名，鼠标悬停说明按游戏语言单独显示中文或英文。
+  所有配置项均通过 `Builder.translation(...)` 指定显式语言键。
+- 旧的客户端 HUD 配置（`FlightRingConfig`）原先中英同体的 `comment(...)` 也一并清理为纯英文（仅用于 `.toml` 文件注释），
+  游戏内 HUD 分区标签与说明同样按当前语言独立显示。3 个概率 key 与默认值不变。
+
 ### 重铸锤功能简介 Tooltip 与配置页掉落概率调整
 
 - 重铸锤 Tooltip 新增两行灰色简介：「使用重铸石重铸飞行戒指词缀」「附带精准采集的木镐功能」
   （英文：`Reforge flight ring affixes using reforge stones` / `Wooden-tier mining with Silk Touch`）。
-- 新增服务端配置 `simpleflightring-server.toml`（世界目录 `serverconfig/` 下）并接入游戏内 NeoForge 配置页：
-  进世界后 Mod 列表 → SimpleFlightRing → Config 的 **Server** 分区（`loot` 分类）可直接修改以下概率（`0.0`~`1.0`）：
+- 新增配置页概率调整入口（配置类型与存放方式已按后续改进改为 `COMMON` 全局配置，见上方条目），可调整以下三项概率（`0.0`~`1.0`）：
   - `reforgeStoneChance` 重铸石掉落概率（默认 `0.1`）、`directedStoneChance` 定向重铸石概率（默认 `0.01`）、
     `ringLootChance` 高价值箱飞行戒指概率（默认 `0.05`）。
 - 三张战利品表的池子条件从写死的 `minecraft:random_chance` 换成新自定义条件 `simpleflightring:config_chance`

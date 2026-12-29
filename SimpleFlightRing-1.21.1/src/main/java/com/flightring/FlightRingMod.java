@@ -38,10 +38,10 @@ public class FlightRingMod {
         modEventBus.addListener(EntityAttributeModificationEvent.class, ModAttributes::onEntityAttributeModification);
 
         // Client config (HUD flight timer): config/simpleflightring-client.toml
-        // Server config (chest/ring loot probabilities): <world>/serverconfig/simpleflightring-server.toml
+        // Global loot probability config: config/simpleflightring-common.toml (COMMON, editable at main menu).
         ModList.get().getModContainerById(MODID).ifPresent(container -> {
             container.registerConfig(ModConfig.Type.CLIENT, FlightRingConfig.SPEC);
-            container.registerConfig(ModConfig.Type.SERVER, FlightRingServerConfig.SPEC);
+            container.registerConfig(ModConfig.Type.COMMON, FlightRingLootConfig.SPEC, "simpleflightring-common.toml");
         });
 
         // Client-only: HUD flight timer layer (fires on the mod event bus).

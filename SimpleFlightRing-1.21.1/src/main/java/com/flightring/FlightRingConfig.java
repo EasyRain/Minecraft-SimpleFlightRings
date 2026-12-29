@@ -7,6 +7,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * <p>
  * The HUD flight timer can be toggled here and its position adjusted; the same
  * options are exposed in-game from the mod list's Config screen (NeoForge's own).
+ * GUI labels/tooltips come from lang keys ({@code simpleflightring.config.hud.*}) so each language
+ * shows its own text; the English comments below are written to the TOML file.
  */
 public class FlightRingConfig {
 
@@ -32,27 +34,24 @@ public class FlightRingConfig {
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.comment("Flight timer HUD settings / 飞行时间倒计时 HUD 设置")
+        builder.translation("simpleflightring.config.section.hud")
+                .comment("Flight timer HUD settings")
                 .push("hud");
         SHOW_FLIGHT_TIMER = builder
-                .comment("Show the remaining flight time countdown on the HUD.",
-                        "在游戏界面显示剩余飞行时间倒计时。",
-                        "Default: true")
+                .translation("simpleflightring.config.hud.showFlightTimer")
+                .comment("Show the remaining flight time countdown on the HUD.")
                 .define("showFlightTimer", true);
         HIDE_WHILE_CHAT_OPEN = builder
-                .comment("Hide the countdown while the chat input is open (default position overlaps the chat box).",
-                        "打开聊天框输入文字时隐藏倒计时（默认位置与聊天框重叠，建议保持开启）。",
-                        "Default: true")
+                .translation("simpleflightring.config.hud.hideWhileChatOpen")
+                .comment("Hide the countdown while the chat input is open (default position overlaps the chat box).")
                 .define("hideWhileChatOpen", true);
         HUD_X_PERCENT = builder
-                .comment("Horizontal position of the countdown and the energy bar: whole percent of the screen width, from the left edge (slider, 0-100).",
-                        "倒计时与能量条的水平位置：屏幕宽度的整数百分比，从左边缘算起（滑块，0~100）。",
-                        "Default: 1 (= 1% of the width, about the old 4 pixels)")
+                .translation("simpleflightring.config.hud.hudXPercent")
+                .comment("Horizontal position of the countdown and the energy bar: whole percent of the screen width, from the left edge (slider, 0-100).")
                 .defineInRange("hudXPercent", 1, 0, 100);
         HUD_Y_PERCENT = builder
-                .comment("Vertical position of the countdown and the energy bar: whole percent of the screen height, from the bottom edge (slider, 0-100).",
-                        "倒计时与能量条的垂直位置：屏幕高度的整数百分比，从底部边缘算起（滑块，0~100）。",
-                        "Default: 2 (= 2% of the height, about the old 4 pixels)")
+                .translation("simpleflightring.config.hud.hudYPercent")
+                .comment("Vertical position of the countdown and the energy bar: whole percent of the screen height, from the bottom edge (slider, 0-100).")
                 .defineInRange("hudYPercent", 2, 0, 100);
         builder.pop();
         SPEC = builder.build();

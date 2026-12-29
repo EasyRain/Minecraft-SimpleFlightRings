@@ -77,12 +77,13 @@
   挖掘不消耗耐久，左键挖掘、右键照常打开重铸界面。
 - **HUD 飞行时间倒计时**：默认左下角；多枚戒指剩余时间累加；打开聊天框时自动隐藏。
   位置与开关可在 `config/simpleflightring-client.toml` 配置，也可在游戏内 Mod 列表 → Config 中调整。
-- **配置页概率调整（服务端配置）**：进入世界后，游戏内 Mod 列表 → SimpleFlightRing → Config 的 **Server 配置**
-  （`saves/<世界名>/serverconfig/simpleflightring-server.toml`，分类 `loot`）可调整三项概率（取值 `0.0`~`1.0` 小数，如 `0.1` = 10%）：
+- **配置页概率调整（全局配置）**：游戏内 Mod 列表 → SimpleFlightRing → Config 的「战利品掉落概率」分区
+  （全局文件 `config/simpleflightring-common.toml`，所有单人世界共用、主菜单也能改）可调整三项概率（取值 `0.0`~`1.0` 小数，如 `0.1` = 10%）：
   - `reforgeStoneChance`：开启战利品箱子/桶获得 1~5 个重铸石的概率（默认 `0.1`）；
   - `directedStoneChance`：高价值箱子额外开出定向重铸石的概率（默认 `0.01`）；
   - `ringLootChance`：高价值箱子额外掉落飞行戒指的概率（默认 `0.05`）。
-  单机进世界修改保存后立即生效；联机服务器由服主在服务器 `serverconfig` 或 `defaultconfigs` 中配置（远程客户端只读）。
+  保存后立即生效，无需进世界或重启；界面标签与鼠标悬停说明按当前游戏语言（中文/英文）自动切换显示，不再显示键名或中英混排。
+  客户端 HUD 分区也已改为同样的中英语言词条。若开专门服务器，在服务器端直接编辑其 `config/simpleflightring-common.toml` 即可。
 - **依赖**：
   - **Curios API（必需）**：提供「飞行戒指」饰品槽位（可右键佩戴）。**没有 Curios 无法启动**；
     八枚遗迹戒指的**主动能力（V 键）只在 Curios 飞行戒指槽中生效**，放在背包里只有飞行时间。

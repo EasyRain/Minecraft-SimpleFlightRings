@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
  * {@code simpleflightring:config_chance}: a loot pool condition whose probability is read live from
- * {@link FlightRingServerConfig} (by {@code key}: {@code reforge_stone}, {@code directed_stone},
+ * {@link FlightRingLootConfig} (by {@code key}: {@code reforge_stone}, {@code directed_stone},
  * {@code ring_loot}), so editing the config screen changes chest drops without touching datapack JSONs.
  */
 public final class ConfigChanceCondition implements LootItemCondition {
@@ -34,7 +34,7 @@ public final class ConfigChanceCondition implements LootItemCondition {
 
     @Override
     public boolean test(LootContext context) {
-        double chance = FlightRingServerConfig.chanceForKey(key);
+        double chance = FlightRingLootConfig.chanceForKey(key);
         if (chance <= 0.0D) {
             return false;
         }
