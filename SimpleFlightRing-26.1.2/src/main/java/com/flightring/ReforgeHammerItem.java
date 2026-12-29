@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -42,7 +43,10 @@ public class ReforgeHammerItem extends Item {
     private static final Tool WOOD_MINING_TOOL = createWoodMiningTool();
 
     public ReforgeHammerItem(Properties properties) {
-        super(properties.component(DataComponents.TOOL, WOOD_MINING_TOOL));
+        super(properties.component(DataComponents.TOOL, WOOD_MINING_TOOL)
+                .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false)
+                .component(DataComponents.TOOLTIP_DISPLAY,
+                        TooltipDisplay.DEFAULT.withHidden(DataComponents.ENCHANTMENTS, true)));
     }
 
     private static Tool createWoodMiningTool() {

@@ -17,6 +17,7 @@ import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 
 /**
@@ -39,7 +40,8 @@ public class ReforgeHammerItem extends Item {
     private static final Tool WOOD_MINING_TOOL = createWoodMiningTool();
 
     public ReforgeHammerItem(Properties properties) {
-        super(properties.component(DataComponents.TOOL, WOOD_MINING_TOOL));
+        super(properties.component(DataComponents.TOOL, WOOD_MINING_TOOL)
+                .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false));
     }
 
     private static Tool createWoodMiningTool() {
@@ -55,12 +57,18 @@ public class ReforgeHammerItem extends Item {
         }
     }
 
+    /** Keeps Silk Touch functional for match_tool loot, but hides both its glint and its tooltip line. */
     private static void ensureSilkTouch(ItemStack stack, Level level) {
         Holder.Reference<Enchantment> silkTouch = level.registryAccess()
                 .lookupOrThrow(Registries.ENCHANTMENT)
                 .getOrThrow(Enchantments.SILK_TOUCH);
         if (stack.getEnchantments().getLevel(silkTouch) < 1) {
             stack.enchant(silkTouch, 1);
+        }
+        ItemEnchantments current = stack.getEnchantments();
+        ItemEnchantments hidden = current.withTooltip(false);
+        if (!hidden.equals(current)) {
+            stack.set(DataComponents.ENCHANTMENTS, hidden);
         }
     }
 
