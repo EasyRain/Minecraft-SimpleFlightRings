@@ -13,6 +13,12 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/reforge_hammer.png");
+    private static final Identifier ORB_TEXTURE =
+            Identifier.fromNamespaceAndPath(FlightRingMod.MODID, "textures/gui/xp_orb.png");
+    private static final Component REFORGE_LABEL =
+            Component.translatable("gui.simpleflightring.reforge_hammer.button");
+    /** Native 7x7 orb in vanilla's tint colours - matches the 7x7 digit glyph body (excluding shadow). */
+    private static final int ORB_SIZE = 7;
     private static final long POPUP_DURATION_MS = 1950L;
     private static final long POPUP_FADE_START_MS = 1350L;
     private static final long POPUP_IN_MS = 150L;
@@ -33,7 +39,7 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     protected void init() {
         super.init();
         this.reforgeButton = this.addRenderableWidget(Button.builder(
-                        Component.translatable("gui.simpleflightring.reforge_hammer.button"),
+                        REFORGE_LABEL,
                         button -> this.sendReforge())
                 .bounds(this.leftPos + ReforgeHammerMenu.BUTTON_X, this.topPos + ReforgeHammerMenu.BUTTON_Y,
                         ReforgeHammerMenu.BUTTON_WIDTH, ReforgeHammerMenu.BUTTON_HEIGHT)
@@ -51,8 +57,39 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
     private void updateButton() {
         if (this.reforgeButton != null) {
             this.reforgeButton.active = this.menu.getSlot(ReforgeHammerMenu.SLOT_RING).hasItem()
-                    && this.menu.getSlot(ReforgeHammerMenu.SLOT_STONE).hasItem();
+                    && this.menu.getSlot(ReforgeHammerMenu.SLOT_STONE).hasItem()
+                    && this.hasEnoughLevels();
         }
+    }
+
+    /** Creative (infinite materials) bypasses the level cost on the server, so mirror that here. */
+    private boolean hasEnoughLevels() {
+        var player = this.minecraft.player;
+        return player != null && (player.hasInfiniteMaterials()
+                || player.experienceLevel >= RingAnvilHandler.REFORGE_LEVEL_COST);
+    }
+
+    private boolean isMouseOverButton(int mouseX, int mouseY) {
+        int bx = this.leftPos + ReforgeHammerMenu.BUTTON_X;
+        int by = this.topPos + ReforgeHammerMenu.BUTTON_Y;
+        return mouseX >= bx && mouseX < bx + ReforgeHammerMenu.BUTTON_WIDTH
+                && mouseY >= by && mouseY < by + ReforgeHammerMenu.BUTTON_HEIGHT;
+    }
+
+    /** Hovered state shows the XP cost (orb icon + level number) instead of the word "重铸". */
+    private void extractCost(GuiGraphicsExtractor graphics) {
+        String cost = Integer.toString(RingAnvilHandler.REFORGE_LEVEL_COST);
+        int totalWidth = ORB_SIZE + 3 + this.font.width(cost);
+        int startX = this.leftPos + ReforgeHammerMenu.BUTTON_X
+                + (ReforgeHammerMenu.BUTTON_WIDTH - totalWidth) / 2;
+        int by = this.topPos + ReforgeHammerMenu.BUTTON_Y;
+        // Align 7x7 icon top with textY = by + 6 (user-verified position relative to the glyph + shadow).
+        int iconY = by + 6;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ORB_TEXTURE, startX, iconY,
+                0.0F, 0.0F, ORB_SIZE, ORB_SIZE, ORB_SIZE, ORB_SIZE);
+        // Always include an opaque alpha byte: 26's text() skips colors with alpha == 0.
+        int color = this.hasEnoughLevels() ? 0xFF80FF20 : 0xFFFF5555;
+        graphics.text(this.font, cost, startX + ORB_SIZE + 3, by + 6, color, true);
     }
 
     private void sendReforge() {
@@ -84,7 +121,16 @@ public class ReforgeHammerScreen extends AbstractContainerScreen<ReforgeHammerMe
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        this.updateButton();
+        boolean showCost = this.reforgeButton != null && this.isMouseOverButton(mouseX, mouseY);
+        if (showCost) {
+            this.reforgeButton.setMessage(Component.empty());
+        }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        if (showCost) {
+            this.reforgeButton.setMessage(REFORGE_LABEL);
+            this.extractCost(graphics);
+        }
         this.extractResultPopup(graphics);
     }
 

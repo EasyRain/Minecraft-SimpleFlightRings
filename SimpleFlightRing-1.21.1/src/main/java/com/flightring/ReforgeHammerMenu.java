@@ -1,6 +1,5 @@
 package com.flightring;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -161,8 +160,6 @@ public class ReforgeHammerMenu extends AbstractContainerMenu {
             return false;
         }
         if (!player.hasInfiniteMaterials() && player.experienceLevel < RingAnvilHandler.REFORGE_LEVEL_COST) {
-            player.displayClientMessage(Component.translatable("simpleflightring.reforge_hammer.not_enough_levels",
-                    RingAnvilHandler.REFORGE_LEVEL_COST), true);
             return false;
         }
 
