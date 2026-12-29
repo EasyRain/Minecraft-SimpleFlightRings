@@ -10,6 +10,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -44,6 +45,10 @@ public final class RingAffixHandler {
 
     /** Fractional leech healing carried between hits so small shares still add up to whole points. */
     private static final java.util.Map<java.util.UUID, Double> LEECH_CREDIT = new java.util.HashMap<>();
+
+    /** Game-time tick of the next Purging cleanse for each wearer (empty until first equipped). */
+    private static final java.util.Map<java.util.UUID, Long> PURGE_NEXT_TICK =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     /** How long (in game ticks) the anvil detection window stays open after the last tick with it open. */
     private static final long ANVIL_WINDOW_TICKS = 20L;
@@ -342,6 +347,7 @@ public final class RingAffixHandler {
             return;
         }
         long now = player.level().getGameTime();
+        tickPurging(player, now);
         // Fallback, once a second: the primary cleanup is SunderedEffect#removeAttributeModifiers (fired once when
         // the debuff ends, no cost while it lasts). If some mod removed the effect in a way that skipped it, this
         // drops the shredded armour anyway. One effect lookup per second per player.
@@ -367,6 +373,39 @@ public final class RingAffixHandler {
         }
         settleCarried(player);
         settleInventory(player);
+    }
+
+    /**
+     * 净化: while a Purging ring sits in the flight Curios slot (no flight required), remove one
+     * random HARMFUL potion effect every interval seconds. Beneficial and neutral effects are left
+     * untouched. The timer starts a full interval after equipping and also resets on empty procs,
+     * so it neither bursts on equip nor spams scans every tick.
+     */
+    private static void tickPurging(ServerPlayer player, long now) {
+        RingAffix affix = affixOf(player);
+        if (affix == null || affix.prefix() != RingAffix.Prefix.PURGING) {
+            PURGE_NEXT_TICK.remove(player.getUUID());
+            return;
+        }
+        long intervalTicks = Math.round(affix.prefix().value(affix.rarity()) * 20L);
+        Long next = PURGE_NEXT_TICK.get(player.getUUID());
+        if (next == null) {
+            PURGE_NEXT_TICK.put(player.getUUID(), now + intervalTicks);
+            return;
+        }
+        if (now < next) {
+            return;
+        }
+        PURGE_NEXT_TICK.put(player.getUUID(), now + intervalTicks);
+        List<net.minecraft.core.Holder<MobEffect>> harmful = new ArrayList<>();
+        for (MobEffectInstance instance : player.getActiveEffects()) {
+            if (instance.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+                harmful.add(instance.getEffect());
+            }
+        }
+        if (!harmful.isEmpty()) {
+            player.removeEffect(harmful.get(player.getRandom().nextInt(harmful.size())));
+        }
     }
 
     private static void settleCarried(ServerPlayer player) {

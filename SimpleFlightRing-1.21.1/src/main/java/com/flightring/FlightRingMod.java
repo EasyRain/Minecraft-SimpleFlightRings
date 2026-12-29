@@ -77,6 +77,9 @@ public class FlightRingMod {
         NeoForge.EVENT_BUS.addListener(IgnitingHandler::onEntityTick);
         // Settle a reforged ring that is sitting on the player's cursor (normal click in the anvil).
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onPlayerTick);
+        // 敛息: reduce mobs' perception range against flying wearers (never to zero).
+        NeoForge.EVENT_BUS.addListener(HushedHandler::onLivingChangeTarget);
+        NeoForge.EVENT_BUS.addListener(HushedHandler::onPlayerTick);
         // 破甲: restore the shredded armour when the debuff really goes away (expiry or manual removal).
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onEffectExpired);
         NeoForge.EVENT_BUS.addListener(RingAffixHandler::onEffectRemoved);

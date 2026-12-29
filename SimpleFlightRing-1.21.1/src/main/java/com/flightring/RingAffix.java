@@ -104,7 +104,7 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
     }
 
     /**
-     * The 24 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
+     * The 27 prefixes with their five values, {@code T1(COMMON) .. T5(SACRED)}.
      * <p>
      * The curve is super-linear on purpose ({@code x1, x2, x4, x6, x9}): the higher rarity is
      * much rarer, so it may as well be worth noticeably more.
@@ -181,7 +181,13 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
         /** 灭骸: extra damage against the undead tag. */
         BONECRUSHER("bonecrusher", Kind.PERCENT, 0.08, 0.16, 0.25, 0.35, 0.50),
         /** 碎壳: extra damage against the arthropod tag. */
-        SHELLBREAKER("shellbreaker", Kind.PERCENT, 0.08, 0.16, 0.25, 0.35, 0.50);
+        SHELLBREAKER("shellbreaker", Kind.PERCENT, 0.08, 0.16, 0.25, 0.35, 0.50),
+        /** 敛息: while flying, mobs' detection range against you is reduced by this share (never to zero). */
+        HUSHED("hushed", Kind.PERCENT, 0.10, 0.20, 0.30, 0.45, 0.60),
+        /** 净化: interval in seconds between removing one harmful effect. */
+        PURGING("purging", Kind.SPECIAL, 15, 12, 10, 8, 5),
+        /** 疾风: +% of the player's total attack speed. */
+        GALE("gale", Kind.PERCENT_TOTAL, 0.05, 0.10, 0.15, 0.20, 0.30);
 
         public static final Codec<Prefix> CODEC = StringRepresentable.fromEnum(Prefix::values);
 
@@ -437,6 +443,10 @@ public record RingAffix(Prefix prefix, Rarity rarity) {
                     new Change(ModAttributes.UNDEAD_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
             case SHELLBREAKER -> java.util.List.of(
                     new Change(ModAttributes.ARTHROPOD_DAMAGE, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case HUSHED -> java.util.List.of(
+                    new Change(ModAttributes.MOB_DETECTION_REDUCTION, value, AttributeModifier.Operation.ADD_VALUE, id));
+            case GALE -> java.util.List.of(
+                    new Change(Attributes.ATTACK_SPEED, value, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, id));
             default -> java.util.List.of();
         };
     }

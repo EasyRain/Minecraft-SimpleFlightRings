@@ -83,6 +83,11 @@ public final class ModAttributes {
             "extra_drop_chance",
             () -> new PercentageAttribute("simpleflightring:extra_drop_chance", 0.0D, 0.0D, 1.0D).setSyncable(true));
 
+    /** 敛息: mob detection range reduction while flying (0.60 = -60%; capped below 1 so never zero). */
+    public static final DeferredHolder<Attribute, Attribute> MOB_DETECTION_REDUCTION = ATTRIBUTES.register(
+            "mob_detection_reduction",
+            () -> new PercentageAttribute("simpleflightring:mob_detection_reduction", 0.0D, 0.0D, 0.9D).setSyncable(true));
+
     /** 云行: horizontal flight speed bonus (0.45 = +45%); mirrored from the active ring every tick. */
     public static final DeferredHolder<Attribute, Attribute> FLIGHT_SPEED = ATTRIBUTES.register(
             "flight_speed",
@@ -117,6 +122,7 @@ public final class ModAttributes {
         event.add(EntityType.PLAYER, EXPERIENCE_GAIN);
         event.add(EntityType.PLAYER, LIFE_STEAL);
         event.add(EntityType.PLAYER, EXTRA_DROP_CHANCE);
+        event.add(EntityType.PLAYER, MOB_DETECTION_REDUCTION);
         event.add(EntityType.PLAYER, FLIGHT_SPEED);
         event.add(EntityType.PLAYER, VERTICAL_FLIGHT_SPEED);
         event.add(EntityType.PLAYER, FLIGHT_ENDURANCE);
