@@ -4,6 +4,18 @@
 
 > 适用版本：Minecraft **1.21.1**（NeoForge 21.1.248+）与 Minecraft **26.1.2**（NeoForge 26.1.2.97+）
 
+### 重铸锤功能简介 Tooltip 与配置页掉落概率调整
+
+- 重铸锤 Tooltip 新增两行灰色简介：「使用重铸石重铸飞行戒指词缀」「附带精准采集的木镐功能」
+  （英文：`Reforge flight ring affixes using reforge stones` / `Wooden-tier mining with Silk Touch`）。
+- 新增服务端配置 `simpleflightring-server.toml`（世界目录 `serverconfig/` 下）并接入游戏内 NeoForge 配置页：
+  进世界后 Mod 列表 → SimpleFlightRing → Config 的 **Server** 分区（`loot` 分类）可直接修改以下概率（`0.0`~`1.0`）：
+  - `reforgeStoneChance` 重铸石掉落概率（默认 `0.1`）、`directedStoneChance` 定向重铸石概率（默认 `0.01`）、
+    `ringLootChance` 高价值箱飞行戒指概率（默认 `0.05`）。
+- 三张战利品表的池子条件从写死的 `minecraft:random_chance` 换成新自定义条件 `simpleflightring:config_chance`
+  （带 `key` 字段，运行时实时读取上述配置值掷骰），因此改配置后无需重启、无需改战利品 JSON 即对新开的宝箱生效。
+  单机可直接在配置页编辑；远程联机时客户端只读，由服务端配置决定实际掉落。
+
 ### 重铸锤新增挖掘功能（木镐挖掘等级 + 精准采集）
 
 - 重铸锤现在可以直接左键挖掘方块：**自带精准采集效果**（在原版掉落表 `match_tool` 层面生效，按原版精准采集规则掉落方块本体、不产出生成经验），

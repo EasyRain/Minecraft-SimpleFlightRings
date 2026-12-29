@@ -5,8 +5,8 @@
       "rolls": 1,
       "conditions": [
         {
-          "condition": "minecraft:random_chance",
-          "chance": 0.05
+          "condition": "simpleflightring:config_chance",
+          "key": "ring_loot"
         }
       ],
       "entries": [

@@ -307,5 +307,7 @@
   "gui.simpleflightring.reforge_hammer.ring": "Ring",
   "gui.simpleflightring.reforge_hammer.stone": "Reforge Stone",
   "gui.simpleflightring.reforge_hammer.result_prefix": "Reforged into: ",
-  "simpleflightring.reforge_hammer.not_enough_levels": "Reforging needs %s experience levels"
+  "simpleflightring.reforge_hammer.not_enough_levels": "Reforging needs %s experience levels",
+  "item.simpleflightring.reforge_hammer.tooltip.1": "Reforge flight ring affixes using reforge stones",
+  "item.simpleflightring.reforge_hammer.tooltip.2": "Wooden-tier mining with Silk Touch"
 }

@@ -73,6 +73,16 @@ public class ReforgeHammerItem extends Item {
     }
 
     @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+                                java.util.List<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        tooltip.add(Component.translatable("item.simpleflightring.reforge_hammer.tooltip.1")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.simpleflightring.reforge_hammer.tooltip.2")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {

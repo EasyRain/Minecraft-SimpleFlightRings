@@ -14,6 +14,9 @@ public final class ModLootConditions {
     public static final DeferredHolder<LootItemConditionType, LootItemConditionType> CHEST_LOOT =
             LOOT_CONDITIONS.register("chest_loot", () -> new LootItemConditionType(ChestLootCondition.CODEC));
 
+    public static final DeferredHolder<LootItemConditionType, LootItemConditionType> CONFIG_CHANCE =
+            LOOT_CONDITIONS.register("config_chance", () -> new LootItemConditionType(ConfigChanceCondition.CODEC));
+
     private ModLootConditions() {
     }
 }

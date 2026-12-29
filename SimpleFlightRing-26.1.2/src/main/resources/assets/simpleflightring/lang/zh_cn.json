@@ -307,5 +307,7 @@
   "gui.simpleflightring.reforge_hammer.ring": "戒指",
   "gui.simpleflightring.reforge_hammer.stone": "重铸石",
   "gui.simpleflightring.reforge_hammer.result_prefix": "已重铸为：",
-  "simpleflightring.reforge_hammer.not_enough_levels": "重铸需要 %s 级经验"
+  "simpleflightring.reforge_hammer.not_enough_levels": "重铸需要 %s 级经验",
+  "item.simpleflightring.reforge_hammer.tooltip.1": "使用重铸石重铸飞行戒指词缀",
+  "item.simpleflightring.reforge_hammer.tooltip.2": "附带精准采集的木镐功能"
 }

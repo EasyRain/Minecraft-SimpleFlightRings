@@ -22,6 +22,9 @@ public final class ModLootConditions {
     public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<ChestLootCondition>> CHEST_LOOT =
             LOOT_CONDITIONS.register("chest_loot", () -> ChestLootCondition.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<ConfigChanceCondition>> CONFIG_CHANCE =
+            LOOT_CONDITIONS.register("config_chance", () -> ConfigChanceCondition.CODEC);
+
     private ModLootConditions() {
     }
 }
